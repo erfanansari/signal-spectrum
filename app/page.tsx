@@ -339,15 +339,35 @@ const baseSignals: BaseSignal[] = [
 
 type Operation =
   | 'Convolution'
-  | 'Fourier Convolution'
-  | 'Filtering'
+  | 'Fourier Transform'
+  | 'Laplace Transform'
   | 'Sampling'
+  | 'Filtering'
+  // Filtering (Low-pass, High-pass, Band-pass, Band-stop)
+  | 'Low-pass'
+  | 'High-pass'
+  | 'Band-pass'
+  | 'Band-stop'
+  | 'Time Shifting'
+  | 'Time Scaling'
+  | 'Sampling'
+  | 'Fast Fourier Transform (FFT)'
+  | 'Discrete Fourier Transform (DFT)'
 
 const operations: Operation[] = [
   'Convolution',
-  'Fourier Convolution',
-  'Filtering',
+  'Fourier Transform',
+  'Laplace Transform',
   'Sampling',
+  'Low-pass',
+  'High-pass',
+  'Band-pass',
+  'Band-stop',
+  'Time Shifting',
+  'Time Scaling',
+  'Sampling',
+  'Fast Fourier Transform (FFT)',
+  'Discrete Fourier Transform (DFT)',
 ]
 
 export default function Home() {
@@ -363,13 +383,15 @@ export default function Home() {
             Base Signal: <span className="font-semibold">{baseSignal}</span>
           </h2>
           <div className="flex flex-col gap-y-2 items-start">
-            {baseSignals.map((el) => (
+            {baseSignals.map((el, i) => (
               <button
                 key={el}
                 disabled={el === baseSignal}
                 className="disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => setBaseSignal(el)}
               >
+                {i + 0}
+                {'. '}
                 {el}
               </button>
             ))}
@@ -383,14 +405,15 @@ export default function Home() {
             </span>
           </h2>
           <div className="flex flex-col gap-y-2 items-start">
-            {operations.map((el) => (
+            {operations.map((el, i) => (
               <button
                 key={el}
                 disabled={el === operation}
                 className="disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => setOperation(el)}
               >
-                {el}
+                {i + 0}
+                {'. '} {el}
               </button>
             ))}
           </div>
