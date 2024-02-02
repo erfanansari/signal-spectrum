@@ -384,7 +384,7 @@ const Main = () => {
   return (
     <main className="p-14 grid grid-cols-12">
       <section className="col-span-2 flex flex-col gap-y-3">
-        {/* <h1 className="font-bold text-3xl">Signal project</h1> */}
+        {/* <h1 className="font-bold text-3xl">Signal Spectrum</h1> */}
         <div>
           <h2 className="text-xl my-4">
             Base Signal: <span className="font-semibold">{baseSignal}</span>

@@ -1,5 +1,6 @@
 {
   "name": "signal-project",
+  "description": "Fundamentals of signal processing with interactive visualizations",
   "version": "0.1.0",
   "private": true,
   "scripts": {
