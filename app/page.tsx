@@ -11,53 +11,77 @@ const plotProps: Record<
     data: Data[]
   }
 > = {
-  Step: {
+  'Step': {
+    data: [
+      {
+        x: [-2, 0, 0, 2], // Extend the x-array to show the transition at t=0 clearly
+        y: [0, 0, 1, 1], // Adjust y-array to represent the unit step function
+        mode: 'lines+markers',
+        type: 'scatter',
+        name: 'Unit Step Function',
+        marker: { size: 4 }, // Optional: Adjust marker size for visibility
+      },
+    ],
     layout: {
-      title: 'Step Signal Visualization',
+      title: 'Unit Step Function Visualization',
       xaxis: {
         title: 'Time',
+        zeroline: true, // Emphasize the zero point on the time axis
       },
       yaxis: {
         title: 'Amplitude',
+        range: [-0.1, 1.1], // Ensure the full step is clearly visible
+        zeroline: true, // Emphasize the zero level on the amplitude axis
+      },
+      margin: {
+        // Optional: Adjust plot margins
+        l: 50,
+        r: 50,
+        b: 50,
+        t: 50,
+        pad: 4,
       },
     },
-    data: [
-      {
-        x: [0, 1, 1, 2, 2, 3, 3, 4], // Extend the x-array to represent the step intervals
-        y: [0, 0, 1, 1, 2, 2, 3, 3], // Adjust y-array to step up at each interval
-        mode: 'lines+markers',
-        type: 'scatter',
-        name: 'Step Signal',
-      },
-    ],
   },
-  Impulse: {
+  'Impulse': {
     layout: {
       title: 'Impulse Signal Visualization',
       xaxis: {
         title: 'Time',
+        zeroline: true, // Emphasize the zero point on the time axis
+        range: [-1, 1], // Setting a range around the impulse for clarity
       },
       yaxis: {
         title: 'Amplitude',
-        range: [-0.1, 1.1], // Ensure the impulse peak is clearly visible
+        range: [-0.1, 1.1], // Ensuring the line is clearly visible without implying infinite height
+        zeroline: false, // Optionally, remove the zero line for a cleaner look
+      },
+      margin: {
+        l: 50,
+        r: 50,
+        b: 50,
+        t: 50,
+        pad: 4,
       },
     },
     data: [
       {
-        x: [0, 0.5, 0.5, 1, 1.5], // Position of the impulse in the middle
-        y: [0, 0, 1, 0, 0], // Impulse spike at the specific point
-        mode: 'lines+markers',
+        x: [0, 0], // The x position of the impulse signal
+        y: [0, 1], // Representing the line from y=0 to y=1 for visibility
+        mode: 'lines',
         type: 'scatter',
         name: 'Impulse Signal',
-        marker: { size: 8 }, // Make the impulse marker more visible
+        line: { color: 'red', width: 2 }, // Customize the line appearance
       },
     ],
   },
-  Sinusoidal: {
+  'Sinusoidal': {
     data: [
       {
-        x: Array.from({ length: 100 }, (_, i) => i / 10), // Generate X values from 0 to 10 with a step of 0.1
-        y: Array.from({ length: 100 }, (_, i) => Math.sin(i / 10)), // Generate corresponding Y values as sine of X
+        x: Array.from({ length: 1000 }, (_, i) => (i * Math.PI) / 500), // Generate X values from 0 to 2π with a step that covers the range smoothly
+        y: Array.from({ length: 1000 }, (_, i) =>
+          Math.sin((i * Math.PI) / 500),
+        ), // Generating Y values for a sine wave within the 0 to 2π domain
         mode: 'lines',
         type: 'scatter',
         name: 'Sinusoidal Signal',
@@ -66,18 +90,29 @@ const plotProps: Record<
     layout: {
       title: 'Sinusoidal Signal Visualization',
       xaxis: {
-        title: 'Time',
+        title: 'Time (in terms of π radians)',
+        tickvals: [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, 2 * Math.PI], // Specify tick values at key points
+        ticktext: ['0', 'π/2', 'π', '3π/2', '2π'], // Label ticks with π notation
+        zeroline: true, // Emphasize the zero point on the time axis
       },
       yaxis: {
         title: 'Amplitude',
+        zeroline: true, // Emphasize the zero level on the amplitude axis
+      },
+      margin: {
+        l: 50,
+        r: 50,
+        b: 50,
+        t: 50,
+        pad: 4,
       },
     },
   },
-  Exponential: {
+  'Exponential-Decay': {
     data: [
       {
-        x: Array.from({ length: 100 }, (_, i) => i / 10), // Generate X values from 0 to 10 with a step of 0.1
-        y: Array.from({ length: 100 }, (_, i) => Math.exp(-i / 10)), // Generate Y values as an exponential decay function of X
+        x: Array.from({ length: 500 }, (_, i) => i / 50), // Generate X values for a smooth curve
+        y: Array.from({ length: 500 }, (_, i) => Math.exp(-0.5 * (i / 50))), // Exponential decay with λ = 0.5
         mode: 'lines',
         type: 'scatter',
         name: 'Exponential Decay Signal',
@@ -87,23 +122,179 @@ const plotProps: Record<
       title: 'Exponential Decay Signal Visualization',
       xaxis: {
         title: 'Time',
+        zeroline: true, // Emphasize the zero point on the time axis
       },
       yaxis: {
         title: 'Amplitude',
-        autorange: true,
+        zeroline: false, // No need to emphasize the zero level in this context
       },
+      margin: {
+        l: 50,
+        r: 50,
+        b: 50,
+        t: 50,
+        pad: 4,
+      },
+    },
+  },
+  'Exponential-Growth': {
+    data: [
+      {
+        x: Array.from({ length: 500 }, (_, i) => i / 50), // Time scale from 0 onwards
+        y: Array.from({ length: 500 }, (_, i) => Math.exp(0.5 * (i / 50))), // Exponential growth with λ = 0.5
+        mode: 'lines',
+        type: 'scatter',
+        name: 'Exponential Growth',
+      },
+    ],
+    layout: {
+      title: 'Exponential Growth Signal Visualization',
+      xaxis: {
+        title: 'Time',
+        zeroline: true, // Emphasize the zero point on the time axis
+      },
+      yaxis: {
+        title: 'Amplitude',
+        range: [0, Math.exp(5)], // Adjust based on the expected range of growth
+        zeroline: false, // Optionally remove the zero line for a cleaner look
+      },
+      margin: {
+        l: 50,
+        r: 50,
+        b: 50,
+        t: 50,
+        pad: 4,
+      },
+    },
+  },
+  'Cosine': {
+    data: [
+      {
+        x: Array.from({ length: 1000 }, (_, i) => (i * Math.PI) / 500), // Generate X values from 0 to 2π
+        y: Array.from({ length: 1000 }, (_, i) =>
+          Math.cos((i * Math.PI) / 500),
+        ), // Cosine function over [0, 2π]
+        mode: 'lines',
+        type: 'scatter',
+        name: 'Cosine Signal',
+      },
+    ],
+    layout: {
+      title: 'Cosine Signal Visualization (Domain in π)',
+      xaxis: {
+        title: 'Time (in terms of π radians)',
+        tickvals: [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, 2 * Math.PI], // Key points in terms of π
+        ticktext: ['0', 'π/2', 'π', '3π/2', '2π'], // Label ticks with π notation
+        zeroline: true,
+      },
+      yaxis: {
+        title: 'Amplitude',
+        range: [-1.1, 1.1], // Ensure amplitude is fully visible
+        zeroline: true,
+      },
+      margin: {
+        l: 50,
+        r: 50,
+        b: 50,
+        t: 50,
+        pad: 4,
+      },
+    },
+  },
+
+  'Gaussian': {
+    data: [
+      {
+        x: Array.from({ length: 500 }, (_, i) => (i - 250) / 50),
+        y: Array.from({ length: 500 }, (_, i) =>
+          Math.exp(-Math.pow((i - 250) / 50, 2) / 2),
+        ),
+        mode: 'lines',
+        type: 'scatter',
+        name: 'Gaussian Signal',
+      },
+    ],
+    layout: {
+      title: 'Gaussian Signal Visualization',
+      xaxis: { title: 'Time' },
+      yaxis: { title: 'Amplitude' },
+    },
+  },
+  'Triangle-Wave': {
+    data: [
+      {
+        x: Array.from({ length: 1000 }, (_, i) => i / 100), // Generating x values from 0 to 10
+        y: Array.from({ length: 1000 }, (_, i) => {
+          let t = (i / 100) % 2 // Period of the triangle wave is 2
+          if (t < 1) return t // Ascending slope
+          else return 2 - t // Descending slope
+        }),
+        mode: 'lines',
+        type: 'scatter',
+        name: 'Triangle Wave',
+      },
+    ],
+    layout: {
+      title: 'Triangle Wave Visualization',
+      xaxis: {
+        title: 'Time',
+        zeroline: true,
+      },
+      yaxis: {
+        title: 'Amplitude',
+        range: [0, 1], // Adjusting the range to fit the triangle wave's amplitude
+        zeroline: true,
+      },
+      margin: {
+        l: 50,
+        r: 50,
+        b: 50,
+        t: 50,
+        pad: 4,
+      },
+    },
+  },
+
+  'Rectangular': {
+    data: [
+      {
+        x: Array.from({ length: 500 }, (_, i) => i / 50),
+        y: Array.from({ length: 500 }, (_, i) => (i % 100 < 50 ? 1 : -1)),
+        mode: 'lines',
+        type: 'scatter',
+        name: 'Rect Signal',
+      },
+    ],
+    layout: {
+      title: 'Rectangular Signal Visualization',
+      xaxis: { title: 'Time' },
+      yaxis: { title: 'Amplitude', range: [-1.1, 1.1] },
     },
   },
 }
 
-type BaseSignal = 'Impulse' | 'Step' | 'Sinusoidal' | 'Exponential'
+type BaseSignal =
+  | 'Impulse'
+  | 'Step'
+  | 'Gaussian'
+  | 'Sinusoidal'
+  | 'Cosine'
+  | 'Exponential-Decay'
+  | 'Exponential-Growth'
+  | 'Triangle-Wave'
+  | 'Rectangular'
 // random singlals
 
 const baseSignals: BaseSignal[] = [
   'Impulse',
   'Step',
   'Sinusoidal',
-  'Exponential',
+  'Exponential-Decay',
+  'Exponential-Growth',
+  'Cosine',
+  'Gaussian',
+  'Triangle-Wave',
+  'Rectangular',
 ]
 
 type Operation =
