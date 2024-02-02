@@ -1,8 +1,18 @@
 'use client'
 
+import dynamic from 'next/dynamic'
+
 import { Data, Layout } from 'plotly.js'
 import { useState } from 'react'
-import Plot from 'react-plotly.js'
+
+const DynamicPlot = dynamic(() => import('react-plotly.js'), {
+  loading: () => (
+    <div className="grid place-items-center w-full h-full">
+      <p className="text-2xl font-semibold">Loading...</p>
+    </div>
+  ),
+  ssr: false,
+})
 
 const plotProps: Record<
   BaseSignal,
@@ -368,7 +378,7 @@ const operations: Operation[] = [
 ]
 
 const Main = () => {
-  const [baseSignal, setBaseSignal] = useState<BaseSignal>('Rectangular')
+  const [baseSignal, setBaseSignal] = useState<BaseSignal>(baseSignals[0])
   const [operation, setOperation] = useState<Operation>()
 
   return (
@@ -417,7 +427,7 @@ const Main = () => {
         </div>
       </section>
       <section className="flex flex-col items-end col-span-9">
-        <Plot
+        <DynamicPlot
           data={plotProps[baseSignal].data}
           layout={{ ...plotProps[baseSignal].layout, width: 1200, height: 600 }}
         />
