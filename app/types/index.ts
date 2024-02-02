@@ -1,0 +1,26 @@
+export type BaseSignal =
+  | 'Impulse'
+  | 'Step'
+  | 'Gaussian'
+  | 'Sinusoidal'
+  | 'Cosine'
+  | 'Exponential-Decay'
+  | 'Exponential-Growth'
+  | 'Triangle-Wave'
+  | 'Rectangular'
+  | 'Sinc'
+
+// Filtering (Low-pass, High-pass, Band-pass, Band-stop)
+export type Operation =
+  | 'Convolution'
+  | 'Fourier Transform'
+  | 'Laplace Transform'
+  | 'Sampling'
+  | 'Low-pass'
+  | 'High-pass'
+  | 'Band-pass'
+  | 'Band-stop'
+  | 'Time Shifting'
+  | 'Time Scaling'
+  | 'Fast Fourier Transform (FFT)'
+  | 'Discrete Fourier Transform (DFT)'

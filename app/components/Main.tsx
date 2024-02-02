@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 
 import { Data, Layout } from 'plotly.js'
 import { useState } from 'react'
+import type { BaseSignal, Operation } from '../types'
 
 const DynamicPlot = dynamic(() => import('react-plotly.js'), {
   loading: () => (
@@ -321,19 +322,6 @@ const plotProps: Record<
   },
 }
 
-type BaseSignal =
-  | 'Impulse'
-  | 'Step'
-  | 'Gaussian'
-  | 'Sinusoidal'
-  | 'Cosine'
-  | 'Exponential-Decay'
-  | 'Exponential-Growth'
-  | 'Triangle-Wave'
-  | 'Rectangular'
-  | 'Sinc'
-// random singlals
-
 const baseSignals: BaseSignal[] = [
   'Impulse',
   'Step',
@@ -346,21 +334,6 @@ const baseSignals: BaseSignal[] = [
   'Rectangular',
   'Sinc',
 ]
-
-type Operation =
-  | 'Convolution'
-  | 'Fourier Transform'
-  | 'Laplace Transform'
-  | 'Sampling'
-  // Filtering (Low-pass, High-pass, Band-pass, Band-stop)
-  | 'Low-pass'
-  | 'High-pass'
-  | 'Band-pass'
-  | 'Band-stop'
-  | 'Time Shifting'
-  | 'Time Scaling'
-  | 'Fast Fourier Transform (FFT)'
-  | 'Discrete Fourier Transform (DFT)'
 
 const operations: Operation[] = [
   'Convolution',
