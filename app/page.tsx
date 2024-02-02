@@ -254,21 +254,59 @@ const plotProps: Record<
       },
     },
   },
-
   'Rectangular': {
     data: [
       {
-        x: Array.from({ length: 500 }, (_, i) => i / 50),
-        y: Array.from({ length: 500 }, (_, i) => (i % 100 < 50 ? 1 : -1)),
+        x: Array.from({ length: 1000 }, (_, i) => i / 100), // Time scale from 0 to 10
+        y: Array.from({ length: 1000 }, (_, i) => {
+          let period = 2 // Total period for high and low
+          let pulseWidth = 1 // Width of the high pulse
+          let t = (i / 100) % period // Time within the period
+          return t < pulseWidth ? 1 : 0 // High for the pulse width, then low
+        }),
         mode: 'lines',
         type: 'scatter',
         name: 'Rect Signal',
+        line: { shape: 'hv' }, // Creates the sharp transitions for a rectangular wave
       },
     ],
     layout: {
-      title: 'Rectangular Signal Visualization',
-      xaxis: { title: 'Time' },
-      yaxis: { title: 'Amplitude', range: [-1.1, 1.1] },
+      title: 'Rectangular Pulse Train Visualization',
+      xaxis: {
+        title: 'Time',
+        range: [0, 10],
+      },
+      yaxis: {
+        title: 'Amplitude',
+        range: [-0.1, 1.1], // Adjust so it does not go below zero
+      },
+    },
+  },
+  'Sinc': {
+    data: [
+      {
+        x: Array.from({ length: 2000 }, (_, i) => (i - 1000) / 100), // Time scale from -10 to 10
+        y: Array.from({ length: 2000 }, (_, i) => {
+          let t = (i - 1000) / 100
+          return t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t) // sinc(t)
+        }),
+        mode: 'lines',
+        type: 'scatter',
+        name: 'Sinc Signal',
+      },
+    ],
+    layout: {
+      title: 'Sinc Signal Visualization',
+      xaxis: {
+        title: 'Time',
+        zeroline: true,
+        range: [-10, 10], // Adjust range to ensure proper visibility of the sinc function
+      },
+      yaxis: {
+        title: 'Amplitude',
+        zeroline: true,
+        range: [-0.3, 1.2], // Adjust range to include the peak and some troughs
+      },
     },
   },
 }
@@ -283,6 +321,7 @@ type BaseSignal =
   | 'Exponential-Growth'
   | 'Triangle-Wave'
   | 'Rectangular'
+  | 'Sinc'
 // random singlals
 
 const baseSignals: BaseSignal[] = [
@@ -295,6 +334,7 @@ const baseSignals: BaseSignal[] = [
   'Gaussian',
   'Triangle-Wave',
   'Rectangular',
+  'Sinc',
 ]
 
 type Operation =
@@ -311,13 +351,13 @@ const operations: Operation[] = [
 ]
 
 export default function Home() {
-  const [baseSignal, setBaseSignal] = useState<BaseSignal>('Step')
+  const [baseSignal, setBaseSignal] = useState<BaseSignal>('Rectangular')
   const [operation, setOperation] = useState<Operation>()
 
   return (
     <main className="p-14 grid grid-cols-12">
       <section className="col-span-2 flex flex-col gap-y-3">
-        <h1 className="font-bold text-3xl">Signal project</h1>
+        {/* <h1 className="font-bold text-3xl">Signal project</h1> */}
         <div>
           <h2 className="text-xl my-4">
             Base Signal: <span className="font-semibold">{baseSignal}</span>
