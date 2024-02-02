@@ -356,7 +356,7 @@ const Main = () => {
 
   return (
     <main className="p-14 grid grid-cols-12">
-      <section className="col-span-2 flex flex-col gap-y-3">
+      <section className="col-span-full lg:col-span-3 flex flex-col gap-y-3">
         {/* <h1 className="font-bold text-3xl">Signal Spectrum</h1> */}
         <div>
           <h2 className="text-xl my-4">
@@ -399,10 +399,10 @@ const Main = () => {
           </div>
         </div>
       </section>
-      <section className="flex flex-col items-end col-span-9">
+      <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 h-[600px]">
         <DynamicPlot
           data={plotProps[baseSignal].data}
-          layout={{ ...plotProps[baseSignal].layout, width: 1200, height: 600 }}
+          layout={{ ...plotProps[baseSignal].layout }}
         />
       </section>
     </main>
