@@ -67,18 +67,19 @@ const Main = () => {
         {/* <h1 className="font-bold text-3xl">Signal Spectrum</h1> */}
         <div>
           <h2 className="text-xl my-4">
-            Base Signal: <span className="font-semibold">{baseSignal}</span>
+            Base Signal: <span className={'font-semibold'}>{baseSignal}</span>
           </h2>
           <div className="flex flex-col gap-y-2 items-start">
-            {signalLabels.map((el, i) => (
+            {signalLabels.map((s, i) => (
               <button
-                key={el}
-                className="disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => setBaseSignal(el)}
+                key={s}
+                disabled={s === baseSignal}
+                className={s === baseSignal ? 'text-blue-500' : ''}
+                onClick={() => setBaseSignal(s)}
               >
                 {i + 0}
                 {'. '}
-                {el}
+                {s}
               </button>
             ))}
           </div>
@@ -91,17 +92,17 @@ const Main = () => {
             </span>
           </h2>
           <div className="flex flex-col gap-y-2 items-start">
-            {operationLabels.map((el, i) => (
+            {operationLabels.map((op, i) => (
               <button
-                className={el === operation ? 'text-blue-500' : ''}
-                key={el}
+                className={op === operation ? 'text-blue-500' : ''}
+                key={op}
                 onClick={() => {
-                  if (operation === el) setOperation(null)
-                  else setOperation(el)
+                  if (operation === op) setOperation(null)
+                  else setOperation(op)
                 }}
               >
                 {i + 0}
-                {'. '} {el}
+                {'. '} {op}
               </button>
             ))}
           </div>
@@ -119,6 +120,9 @@ const Main = () => {
             },
           }}
         />
+        <div>
+          <button>hi</button>
+        </div>
       </section>
     </main>
   )
