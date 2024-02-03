@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 
-import { Data } from 'plotly.js'
+import { Data, Layout } from 'plotly.js'
 import { useEffect, useState } from 'react'
 import type { BaseSignal, Domain, Operation } from '../types'
 import { operationLabels, signalLabels, signals } from '../utils/data'
@@ -10,6 +10,7 @@ import {
   convolution,
   highPass,
   lowPass,
+  // sampling,
   timeScale,
   timeShift,
 } from '../utils/operations'
@@ -23,20 +24,33 @@ const DynamicPlot = dynamic(() => import('react-plotly.js'), {
   ssr: false,
 })
 
-const applyOperation = (operation: Operation, data: Data[]): Data[] => {
+const applyOperation = (
+  operation: Operation,
+  data: Data[],
+  layout: Partial<Layout>,
+): {
+  data: Data[]
+  layout: Partial<Layout>
+} => {
   switch (operation) {
     case 'Convolution':
-      return convolution(data)
+      return { layout, data: convolution(data) }
     case 'Low-pass':
-      return lowPass(data)
+      return { layout, data: lowPass(data) }
     case 'High-pass':
-      return highPass(data)
+      return { layout, data: highPass(data) }
     case 'Time Shift':
-      return timeShift(data, 2)
+      return { layout, data: timeShift(data, 2) }
     case 'Time Scale':
-      return timeScale(data, 0.5)
+      return { layout, data: timeScale(data, 0.5) }
+    // case 'Sampling':
+    //   return { layout, data: sampling(data, 3) }
+    // case 'Fast Fourier Transform (FFT)':
+    //   return fft(data)
+    // case 'Discrete Fourier Transform (DFT)':
+    //   return dft(data)
     default:
-      return data
+      return { data, layout }
   }
 }
 
@@ -48,18 +62,27 @@ const Main = () => {
   const [domain, setDomain] = useState<Domain>('time')
   const { data, layout } = signals[baseSignal]
 
-  const [updatedData, setUpdatedData] = useState<null | Data[]>(
-    signals[baseSignal].data,
-  )
+  const [result, setResult] = useState<null | {
+    data: Data[]
+    layout: Partial<Layout>
+  }>(signals[baseSignal])
+
+  const defaultLayoutConfig: Partial<Layout> = {
+    title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
+    transition: {
+      duration: 500,
+      easing: 'cubic-in-out',
+    },
+  }
 
   useEffect(() => {
     if (operation) {
-      const updatedData = applyOperation(operation, data)
-      setUpdatedData(updatedData)
+      const result = applyOperation(operation, data, layout)
+      setResult(result)
     } else {
-      setUpdatedData(null)
+      setResult(null)
     }
-  }, [data, operation])
+  }, [data, layout, operation])
 
   // useEffect(() => {
   //   const updatedData = convertDomain(domain, data)
@@ -124,14 +147,10 @@ const Main = () => {
         </section>
         <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-xl p-4 rounded-lg">
           <DynamicPlot
-            data={updatedData ?? data}
+            data={result?.data ?? data}
             layout={{
-              ...layout,
-              title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
-              transition: {
-                duration: 500,
-                easing: 'cubic-in-out',
-              },
+              ...(result?.layout ?? layout),
+              ...defaultLayoutConfig,
             }}
           />
           <div className="mt-4 p-2.5 rounded-lg w-full">
