@@ -10,7 +10,6 @@ export type BaseSignal =
   | 'Rectangular'
   | 'Sinc'
 
-// Filtering (Low-pass, High-pass, Band-pass, Band-stop)
 export type Operation =
   | 'Convolution'
   | 'Fourier Transform'
@@ -18,8 +17,6 @@ export type Operation =
   | 'Sampling'
   | 'Low-pass'
   | 'High-pass'
-  | 'Band-pass'
-  | 'Band-stop'
   | 'Time Shift'
   | 'Time Scale'
   | 'Fast Fourier Transform (FFT)'

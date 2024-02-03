@@ -7,8 +7,6 @@ import { useEffect, useState } from 'react'
 import type { BaseSignal, Operation } from '../types'
 import { operationLabels, signalLabels, signals } from '../utils/data'
 import {
-  bandPass,
-  bandStop,
   convolution,
   fourierTransform,
   highPass,
