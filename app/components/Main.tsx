@@ -91,7 +91,13 @@ const Main = () => {
             <h2 className="text-xl my-4">
               Operation:{' '}
               <span className="font-semibold">
-                {operation ?? 'Nothing selected'}
+                {operation
+                  ? operation === 'Fast Fourier Transform (FFT)'
+                    ? 'FFT'
+                    : operation === 'Discrete Fourier Transform (DFT)'
+                    ? 'DFT'
+                    : operation
+                  : 'Nothing selected'}
               </span>
             </h2>
             <div className="flex flex-col gap-y-2 items-start">
