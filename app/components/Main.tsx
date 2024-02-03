@@ -5,7 +5,17 @@ import dynamic from 'next/dynamic'
 import { Data } from 'plotly.js'
 import { useEffect, useState } from 'react'
 import type { BaseSignal, Operation } from '../types'
-import { baseSignals, operations, plotProps } from '../utils/data'
+import { operationLabels, signalLabels, signals } from '../utils/data'
+import {
+  bandPass,
+  bandStop,
+  convolution,
+  fourierTransform,
+  highPass,
+  lowPass,
+  timeScale,
+  timeShift,
+} from '../utils/operations'
 
 const DynamicPlot = dynamic(() => import('react-plotly.js'), {
   loading: () => (
@@ -16,43 +26,41 @@ const DynamicPlot = dynamic(() => import('react-plotly.js'), {
   ssr: false,
 })
 
-const fourierTransform = (data: Data[]) => {
-  return data
-}
-
-const lowPass = (data: Data[]) => {
-  return data
-}
-
-const applyOperation = (operation: Operation, data: Data[]) => {
-  let updatedData = data
+const applyOperation = (operation: Operation, data: Data[]): Data[] => {
   switch (operation) {
+    case 'Convolution':
+      return convolution(data)
     case 'Fourier Transform':
-      // Simulate or perform the operation on the signal data
-      updatedData = fourierTransform(data)
-    // Add cases for other operations as needed
+      return fourierTransform(data)
     case 'Low-pass':
-      updatedData = lowPass(data)
+      return lowPass(data)
+    case 'High-pass':
+      return highPass(data)
+    case 'Time Shift':
+      return timeShift(data, 2)
+    case 'Time Scale':
+      return timeScale(data, 0.5)
+    default:
+      return data
   }
-
-  return data
 }
 
 const Main = () => {
-  const [baseSignal, setBaseSignal] = useState<BaseSignal>(baseSignals[0])
+  const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
   const [operation, setOperation] = useState<null | Operation>()
-  const { data, layout } = plotProps[baseSignal]
+  const { data, layout } = signals[baseSignal]
 
   const [updatedData, setUpdatedData] = useState<null | Data[]>(
-    plotProps[baseSignal].data,
+    signals[baseSignal].data,
   )
 
   useEffect(() => {
     if (operation) {
       const updatedData = applyOperation(operation, data)
       setUpdatedData(updatedData)
+    } else {
+      setUpdatedData(null)
     }
-    setUpdatedData(null)
   }, [data, operation])
 
   return (
@@ -64,10 +72,9 @@ const Main = () => {
             Base Signal: <span className="font-semibold">{baseSignal}</span>
           </h2>
           <div className="flex flex-col gap-y-2 items-start">
-            {baseSignals.map((el, i) => (
+            {signalLabels.map((el, i) => (
               <button
                 key={el}
-                disabled={el === baseSignal}
                 className="disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => setBaseSignal(el)}
               >
@@ -84,22 +91,16 @@ const Main = () => {
             <span className="font-semibold">
               {operation ?? 'Nothing selected'}
             </span>
-            {operation && (
-              <button
-                className="ml-2 text-sm text-red-500"
-                onClick={() => setOperation(null)}
-              >
-                Remove
-              </button>
-            )}
           </h2>
           <div className="flex flex-col gap-y-2 items-start">
-            {operations.map((el, i) => (
+            {operationLabels.map((el, i) => (
               <button
+                className={el === operation ? 'text-blue-500' : ''}
                 key={el}
-                disabled={el === operation}
-                className="disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => setOperation(el)}
+                onClick={() => {
+                  if (operation === el) setOperation(null)
+                  else setOperation(el)
+                }}
               >
                 {i + 0}
                 {'. '} {el}
@@ -114,6 +115,10 @@ const Main = () => {
           layout={{
             ...layout,
             title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
+            transition: {
+              duration: 500,
+              easing: 'cubic-in-out',
+            },
           }}
         />
       </section>

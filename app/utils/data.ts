@@ -1,7 +1,7 @@
 import { Data, Layout } from 'plotly.js'
 import type { BaseSignal, Operation } from '../types'
 
-export const plotProps: Record<
+export const signals: Record<
   BaseSignal,
   {
     layout: Partial<Layout>
@@ -198,7 +198,6 @@ export const plotProps: Record<
       },
     },
   },
-
   'Gaussian': {
     data: [
       {
@@ -308,7 +307,7 @@ export const plotProps: Record<
   },
 }
 
-export const baseSignals: BaseSignal[] = [
+export const signalLabels: BaseSignal[] = [
   'Impulse',
   'Step',
   'Sinusoidal',
@@ -321,7 +320,7 @@ export const baseSignals: BaseSignal[] = [
   'Sinc',
 ]
 
-export const operations: Operation[] = [
+export const operationLabels: Operation[] = [
   'Convolution',
   'Fourier Transform',
   'Fast Fourier Transform (FFT)',
@@ -332,6 +331,6 @@ export const operations: Operation[] = [
   'High-pass',
   'Band-pass',
   'Band-stop',
-  'Time Shifting',
-  'Time Scaling',
+  'Time Shift',
+  'Time Scale',
 ]
