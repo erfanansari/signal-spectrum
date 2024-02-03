@@ -8,7 +8,6 @@ import type { BaseSignal, Domain, Operation } from '../types'
 import { operationLabels, signalLabels, signals } from '../utils/data'
 import {
   convolution,
-  fourierTransform,
   highPass,
   lowPass,
   timeScale,
@@ -28,8 +27,8 @@ const applyOperation = (operation: Operation, data: Data[]): Data[] => {
   switch (operation) {
     case 'Convolution':
       return convolution(data)
-    case 'Fourier Transform':
-      return fourierTransform(data)
+    // case 'Fourier Transform':
+    //   return fourierTransform(data)
     case 'Low-pass':
       return lowPass(data)
     case 'High-pass':
@@ -68,7 +67,7 @@ const Main = () => {
         Signal Spectrum
       </h1>
       <main className="p-10 pt-3 grid grid-cols-12 gap-x-4">
-        <section className="col-span-full lg:col-span-3 flex flex-col gap-y-3">
+        <section className="col-span-full lg:col-span-3 flex flex-col gap-y-4">
           <div className="shadow-md p-4 rounded-lg">
             <h2 className="text-xl my-4">
               Base Signal: <span className={'font-semibold'}>{baseSignal}</span>

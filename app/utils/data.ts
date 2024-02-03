@@ -20,7 +20,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Unit Step Function Visualization',
+      title: 'Unit Step Function',
       xaxis: {
         title: 'Time',
         zeroline: true, // Emphasize the zero point on the time axis
@@ -42,7 +42,7 @@ export const signals: Record<
   },
   'Impulse': {
     layout: {
-      title: 'Impulse Signal Visualization',
+      title: 'Impulse',
       xaxis: {
         title: 'Time',
         zeroline: true, // Emphasize the zero point on the time axis
@@ -85,7 +85,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Sinusoidal Signal Visualization',
+      title: 'Sinusoidal',
       xaxis: {
         title: 'Time (in terms of π radians)',
         tickvals: [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, 2 * Math.PI], // Specify tick values at key points
@@ -116,7 +116,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Exponential Decay Signal Visualization',
+      title: 'Exponential Decay',
       xaxis: {
         title: 'Time',
         zeroline: true, // Emphasize the zero point on the time axis
@@ -145,7 +145,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Exponential Growth Signal Visualization',
+      title: 'Exponential Growth',
       xaxis: {
         title: 'Time',
         zeroline: true, // Emphasize the zero point on the time axis
@@ -177,7 +177,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Cosine Signal Visualization',
+      title: 'Cosine',
       xaxis: {
         title: 'Time (in terms of π radians)',
         tickvals: [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, 2 * Math.PI], // Key points in terms of π
@@ -211,7 +211,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Gaussian Signal Visualization',
+      title: 'Gaussian',
       xaxis: { title: 'Time' },
       yaxis: { title: 'Amplitude' },
     },
@@ -231,7 +231,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Triangle Wave Visualization',
+      title: 'Triangle Wave',
       xaxis: {
         title: 'Time',
         zeroline: true,
@@ -267,7 +267,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Rectangular Pulse Train Visualization',
+      title: 'Rectangular Pulse Train',
       xaxis: {
         title: 'Time',
         range: [0, 10],
@@ -292,7 +292,7 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Sinc Signal Visualization',
+      title: 'Sinc',
       xaxis: {
         title: 'Time',
         zeroline: true,
