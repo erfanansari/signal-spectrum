@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 
 import { Data } from 'plotly.js'
 import { useEffect, useState } from 'react'
-import type { BaseSignal, Operation } from '../types'
+import type { BaseSignal, Domain, Operation } from '../types'
 import { operationLabels, signalLabels, signals } from '../utils/data'
 import {
   convolution,
@@ -46,6 +46,7 @@ const applyOperation = (operation: Operation, data: Data[]): Data[] => {
 const Main = () => {
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
   const [operation, setOperation] = useState<null | Operation>()
+  const [domain, setDomain] = useState<Domain>('time')
   const { data, layout } = signals[baseSignal]
 
   const [updatedData, setUpdatedData] = useState<null | Data[]>(
@@ -62,10 +63,10 @@ const Main = () => {
   }, [data, operation])
 
   return (
-    <main className="p-14 grid grid-cols-12">
+    <main className="p-14 grid grid-cols-12 gap-x-4">
       <section className="col-span-full lg:col-span-3 flex flex-col gap-y-3">
         {/* <h1 className="font-bold text-3xl">Signal Spectrum</h1> */}
-        <div>
+        <div className="shadow-md p-4 rounded-lg">
           <h2 className="text-xl my-4">
             Base Signal: <span className={'font-semibold'}>{baseSignal}</span>
           </h2>
@@ -84,7 +85,7 @@ const Main = () => {
             ))}
           </div>
         </div>
-        <div>
+        <div className="shadow-md p-4 rounded-lg">
           <h2 className="text-xl my-4">
             Operation:{' '}
             <span className="font-semibold">
@@ -108,7 +109,7 @@ const Main = () => {
           </div>
         </div>
       </section>
-      <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 h-[600px]">
+      <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-xl p-4 rounded-lg">
         <DynamicPlot
           data={updatedData ?? data}
           layout={{
@@ -120,8 +121,16 @@ const Main = () => {
             },
           }}
         />
-        <div>
-          <button>hi</button>
+        <div className="mt-4 p-2.5 rounded-lg w-full">
+          <button
+            onClick={() => {
+              if (domain === 'time') setDomain('frequency')
+              if (domain === 'frequency') setDomain('time')
+            }}
+            className="font-semibold capitalize"
+          >
+            {domain}
+          </button>
         </div>
       </section>
     </main>
