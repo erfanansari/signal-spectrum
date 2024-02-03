@@ -41,10 +41,9 @@ const applyOperation = (operation: Operation, data: Data[]) => {
 const Main = () => {
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(baseSignals[0])
   const [operation, setOperation] = useState<null | Operation>()
-  const data = plotProps[baseSignal].data
-  const layout = plotProps[baseSignal].layout
+  const { data, layout } = plotProps[baseSignal]
 
-  const [updatedData, setUpdatedData] = useState<Data[]>(
+  const [updatedData, setUpdatedData] = useState<null | Data[]>(
     plotProps[baseSignal].data,
   )
 
@@ -53,8 +52,8 @@ const Main = () => {
       const updatedData = applyOperation(operation, data)
       setUpdatedData(updatedData)
     }
-    setUpdatedData(plotProps[baseSignal].data)
-  }, [baseSignal, data, operation])
+    setUpdatedData(null)
+  }, [data, operation])
 
   return (
     <main className="p-14 grid grid-cols-12">
@@ -111,9 +110,7 @@ const Main = () => {
       </section>
       <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 h-[600px]">
         <DynamicPlot
-          //   data={data}
-          //   layout={layout}
-          data={updatedData}
+          data={updatedData ?? data}
           layout={{
             ...layout,
             title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
