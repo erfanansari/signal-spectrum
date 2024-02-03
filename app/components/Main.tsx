@@ -63,77 +63,81 @@ const Main = () => {
   }, [data, operation])
 
   return (
-    <main className="p-14 grid grid-cols-12 gap-x-4">
-      <section className="col-span-full lg:col-span-3 flex flex-col gap-y-3">
-        {/* <h1 className="font-bold text-3xl">Signal Spectrum</h1> */}
-        <div className="shadow-md p-4 rounded-lg">
-          <h2 className="text-xl my-4">
-            Base Signal: <span className={'font-semibold'}>{baseSignal}</span>
-          </h2>
-          <div className="flex flex-col gap-y-2 items-start">
-            {signalLabels.map((s, i) => (
-              <button
-                key={s}
-                disabled={s === baseSignal}
-                className={s === baseSignal ? 'text-blue-500' : ''}
-                onClick={() => setBaseSignal(s)}
-              >
-                {i + 0}
-                {'. '}
-                {s}
-              </button>
-            ))}
+    <>
+      <h1 className="font-bold text-center mt-3.5 text-[26px]">
+        Signal Spectrum
+      </h1>
+      <main className="p-10 pt-3 grid grid-cols-12 gap-x-4">
+        <section className="col-span-full lg:col-span-3 flex flex-col gap-y-3">
+          <div className="shadow-md p-4 rounded-lg">
+            <h2 className="text-xl my-4">
+              Base Signal: <span className={'font-semibold'}>{baseSignal}</span>
+            </h2>
+            <div className="flex flex-col gap-y-2 items-start">
+              {signalLabels.map((s, i) => (
+                <button
+                  key={s}
+                  disabled={s === baseSignal}
+                  className={s === baseSignal ? 'text-blue-500' : ''}
+                  onClick={() => setBaseSignal(s)}
+                >
+                  {i + 0}
+                  {'. '}
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="shadow-md p-4 rounded-lg">
-          <h2 className="text-xl my-4">
-            Operation:{' '}
-            <span className="font-semibold">
-              {operation ?? 'Nothing selected'}
-            </span>
-          </h2>
-          <div className="flex flex-col gap-y-2 items-start">
-            {operationLabels.map((op, i) => (
-              <button
-                className={op === operation ? 'text-blue-500' : ''}
-                key={op}
-                onClick={() => {
-                  if (operation === op) setOperation(null)
-                  else setOperation(op)
-                }}
-              >
-                {i + 0}
-                {'. '} {op}
-              </button>
-            ))}
+          <div className="shadow-md p-4 rounded-lg">
+            <h2 className="text-xl my-4">
+              Operation:{' '}
+              <span className="font-semibold">
+                {operation ?? 'Nothing selected'}
+              </span>
+            </h2>
+            <div className="flex flex-col gap-y-2 items-start">
+              {operationLabels.map((op, i) => (
+                <button
+                  className={op === operation ? 'text-blue-500' : ''}
+                  key={op}
+                  onClick={() => {
+                    if (operation === op) setOperation(null)
+                    else setOperation(op)
+                  }}
+                >
+                  {i + 0}
+                  {'. '} {op}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-      <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-xl p-4 rounded-lg">
-        <DynamicPlot
-          data={updatedData ?? data}
-          layout={{
-            ...layout,
-            title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
-            transition: {
-              duration: 500,
-              easing: 'cubic-in-out',
-            },
-          }}
-        />
-        <div className="mt-4 p-2.5 rounded-lg w-full">
-          <button
-            onClick={() => {
-              if (domain === 'time') setDomain('frequency')
-              if (domain === 'frequency') setDomain('time')
+        </section>
+        <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-xl p-4 rounded-lg">
+          <DynamicPlot
+            data={updatedData ?? data}
+            layout={{
+              ...layout,
+              title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
+              transition: {
+                duration: 500,
+                easing: 'cubic-in-out',
+              },
             }}
-            className="font-semibold capitalize"
-          >
-            {domain}
-          </button>
-        </div>
-      </section>
-    </main>
+          />
+          <div className="mt-4 p-2.5 rounded-lg w-full">
+            <button
+              onClick={() => {
+                if (domain === 'time') setDomain('frequency')
+                if (domain === 'frequency') setDomain('time')
+              }}
+              className="font-semibold capitalize"
+            >
+              {domain}
+            </button>
+          </div>
+        </section>
+      </main>
+    </>
   )
 }
 
