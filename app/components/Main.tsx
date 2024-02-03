@@ -27,8 +27,6 @@ const applyOperation = (operation: Operation, data: Data[]): Data[] => {
   switch (operation) {
     case 'Convolution':
       return convolution(data)
-    // case 'Fourier Transform':
-    //   return fourierTransform(data)
     case 'Low-pass':
       return lowPass(data)
     case 'High-pass':
@@ -41,6 +39,8 @@ const applyOperation = (operation: Operation, data: Data[]): Data[] => {
       return data
   }
 }
+
+// const convertDomain = (domain: Domain, data: Data[]) => {}
 
 const Main = () => {
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
@@ -60,6 +60,11 @@ const Main = () => {
       setUpdatedData(null)
     }
   }, [data, operation])
+
+  // useEffect(() => {
+  //   const updatedData = convertDomain(domain, data)
+  //   setUpdatedData(updatedData)
+  // }, [data, domain])
 
   return (
     <>

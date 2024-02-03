@@ -12,8 +12,6 @@ export type BaseSignal =
 
 export type Operation =
   | 'Convolution'
-  | 'Fourier Transform'
-  | 'Laplace Transform'
   | 'Sampling'
   | 'Low-pass'
   | 'High-pass'

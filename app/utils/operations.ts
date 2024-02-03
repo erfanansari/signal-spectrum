@@ -70,21 +70,3 @@ export const timeScale = (data: Data[], scaleFactor: number) =>
     x: datum.x.map((x) => x * scaleFactor), // Scale each 'x' value by the scaleFactor
     name: `${datum.name} (Time Scaled)`,
   }))
-
-export const fourierTransform = (data: Data[]) =>
-  data.map((datum) => {
-    // Check if 'y' exists and simulate a frequency domain transformation
-    if ('y' in datum && Array.isArray(datum.y)) {
-      return {
-        ...datum,
-        // This mock transformation simply inverts the amplitude to simulate a change.
-        // Note: This is not how actual Fourier Transform works.
-        // @ts-expect-error fix later
-        y: datum.y.map((y) => Math.max(...datum.y) - y),
-        // @ts-expect-error fix later
-        x: datum.x.map((x, index) => index), // Simulate frequency bins
-        name: `${datum.name} (Fourier Transformed)`,
-      }
-    }
-    return datum
-  })
