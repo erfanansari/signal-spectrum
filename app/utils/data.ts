@@ -308,8 +308,8 @@ export const signals: Record<
 }
 
 export const signalLabels: BaseSignal[] = [
-  'Impulse',
   'Step',
+  'Impulse',
   'Sinusoidal',
   'Exponential-Decay',
   'Exponential-Growth',
@@ -327,6 +327,4 @@ export const operationLabels: Operation[] = [
   'Sampling',
   'Low-pass',
   'High-pass',
-  // 'Time Shift',
-  // 'Time Scale',
 ]

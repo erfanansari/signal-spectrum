@@ -74,7 +74,7 @@ const Main = () => {
 
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
   const [operation, setOperation] = useState<null | Operation>()
-  const [domain, setDomain] = useState<Domain>('time')
+  // const [domain, setDomain] = useState<Domain>('time')
   const { data, layout } = signals[baseSignal]
 
   const [result, setResult] = useState<null | Result>(signals[baseSignal])
@@ -173,9 +173,16 @@ const Main = () => {
           </div>
         </section>
         <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-xl p-4 rounded-lg">
-          <DynamicPlot data={finalData} layout={finalLayout} />
-          <div className="mt-4 p-2.5 rounded-lg w-full space-x-4">
-            <label>
+          <DynamicPlot
+            data={finalData}
+            layout={finalLayout}
+            config={{
+              displaylogo: false,
+              doubleClick: 'autosize',
+            }}
+          />
+          <div className="mt-4 p-2.5 rounded-lg w-full flex [&>*]:flex-1 flex-wrap [&>label]:min-w-full gap-4 ">
+            {/* <label>
               <span className="mr-2">Domain:</span>
               <button
                 onClick={() => {
@@ -186,7 +193,7 @@ const Main = () => {
               >
                 {domain}
               </button>
-            </label>
+            </label> */}
             <label>
               <span className="mr-2">Shift amount (x-axis):</span>
               <input
