@@ -1,4 +1,5 @@
 import { Data } from 'plotly.js'
+import { Domain, PartialLayout, Result } from '../types'
 
 export const lowPass = (data: Data[], cutoffFrequency = 0.5) =>
   data.map((datum) => ({
@@ -70,3 +71,42 @@ export const timeScale = (data: Data[], scaleFactor: number) =>
     x: datum.x.map((x) => x * scaleFactor), // Scale each 'x' value by the scaleFactor
     name: `${datum.name} (Time Scaled)`,
   }))
+
+export const sampling = (
+  data: Data[],
+  layout: PartialLayout,
+  samplingRate: number,
+  domain: Domain,
+): Result => {
+  const sampledData = data.map((datum) => ({
+    ...datum,
+    x: datum.x.filter((_, index) => index % samplingRate === 0),
+    y: datum.y.filter((_, index) => index % samplingRate === 0),
+    name: `${datum.name} (Sampled)`,
+  }))
+
+  // Determine if the original signal is in time or frequency domain
+
+  const updatedLayout = {
+    ...layout,
+    title: `${layout.title} (Sampled)`,
+    xaxis: {
+      ...layout.xaxis,
+      // Update x-axis title based on the domain
+      title:
+        domain === 'time'
+          ? 'Discrete Time (Sample Number)'
+          : 'Discrete Frequency (Bin)',
+      zeroline: true,
+    },
+    yaxis: {
+      ...layout.yaxis,
+      // Keep y-axis title as is, since sampling affects the x-axis domain representation
+      title: layout.yaxis.title,
+      zeroline: true,
+    },
+    margin: layout.margin,
+  }
+
+  return { data: sampledData, layout: updatedLayout }
+}

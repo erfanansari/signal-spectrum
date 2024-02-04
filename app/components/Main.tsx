@@ -2,15 +2,21 @@
 
 import dynamic from 'next/dynamic'
 
-import { Data, Layout } from 'plotly.js'
+import { Data } from 'plotly.js'
 import { useEffect, useState } from 'react'
-import type { BaseSignal, Domain, Operation } from '../types'
+import type {
+  BaseSignal,
+  Domain,
+  Operation,
+  PartialLayout,
+  Result,
+} from '../types'
 import { operationLabels, signalLabels, signals } from '../utils/data'
 import {
   convolution,
   highPass,
   lowPass,
-  // sampling,
+  sampling,
   timeScale,
   timeShift,
 } from '../utils/operations'
@@ -27,11 +33,8 @@ const DynamicPlot = dynamic(() => import('react-plotly.js'), {
 const applyOperation = (
   operation: Operation,
   data: Data[],
-  layout: Partial<Layout>,
-): {
-  data: Data[]
-  layout: Partial<Layout>
-} => {
+  layout: PartialLayout,
+): Result => {
   switch (operation) {
     case 'Convolution':
       return { layout, data: convolution(data) }
@@ -43,8 +46,8 @@ const applyOperation = (
       return { layout, data: timeShift(data, 2) }
     case 'Time Scale':
       return { layout, data: timeScale(data, 0.5) }
-    // case 'Sampling':
-    //   return { layout, data: sampling(data, 3) }
+    case 'Sampling':
+      return sampling(data, layout, 2, 'frequency')
     // case 'Fast Fourier Transform (FFT)':
     //   return fft(data)
     // case 'Discrete Fourier Transform (DFT)':
@@ -62,12 +65,9 @@ const Main = () => {
   const [domain, setDomain] = useState<Domain>('time')
   const { data, layout } = signals[baseSignal]
 
-  const [result, setResult] = useState<null | {
-    data: Data[]
-    layout: Partial<Layout>
-  }>(signals[baseSignal])
+  const [result, setResult] = useState<null | Result>(signals[baseSignal])
 
-  const defaultLayoutConfig: Partial<Layout> = {
+  const defaultLayoutConfig: PartialLayout = {
     title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
     transition: {
       duration: 500,

@@ -1,3 +1,5 @@
+import { Data, Layout } from 'plotly.js'
+
 export type BaseSignal =
   | 'Impulse'
   | 'Step'
@@ -21,3 +23,10 @@ export type Operation =
   | 'Discrete Fourier Transform (DFT)'
 
 export type Domain = 'time' | 'frequency'
+
+export type PartialLayout = Partial<Layout>
+
+export type Result = {
+  data: Data[]
+  layout: PartialLayout
+}
