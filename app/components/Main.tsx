@@ -34,10 +34,10 @@ const applyOperation = (
   operation: Operation,
   data: Data[],
   layout: PartialLayout,
-  config: {
-    shiftAmount?: number
-    scaling?: number
-  },
+  // config: {
+  //   shiftAmount?: number
+  //   scaling?: number
+  // },
 ): Result => {
   switch (operation) {
     case 'Convolution':
@@ -64,7 +64,7 @@ const applyOperation = (
 // const convertDomain = (domain: Domain, data: Data[]) => {}
 
 const Main = () => {
-  const [shiftAmount, setShiftAmount] = useState(1)
+  const [shiftAmount, setShiftAmount] = useState(0)
   const [scaling, setScaling] = useState(1)
 
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
