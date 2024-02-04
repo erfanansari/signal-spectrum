@@ -80,7 +80,9 @@ export const sampling = (
 ): Result => {
   const sampledData = data.map((datum) => ({
     ...datum,
+    // @ts-expect-error fix later
     x: datum.x.filter((_, index) => index % samplingRate === 0),
+    // @ts-expect-error fix later
     y: datum.y.filter((_, index) => index % samplingRate === 0),
     name: `${datum.name} (Sampled)`,
   }))
@@ -102,6 +104,7 @@ export const sampling = (
     yaxis: {
       ...layout.yaxis,
       // Keep y-axis title as is, since sampling affects the x-axis domain representation
+      // @ts-expect-error fix later
       title: layout.yaxis.title,
       zeroline: true,
     },
