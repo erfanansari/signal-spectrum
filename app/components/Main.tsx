@@ -34,18 +34,19 @@ const applyOperation = (
   operation: Operation,
   data: Data[],
   layout: PartialLayout,
-  // config: {
-  //   shiftAmount?: number
-  //   scaling?: number
-  // },
+  config: {
+    // shiftAmount?: number
+    // scaling?: number
+    cutoffFrequency?: number
+  },
 ): Result => {
   switch (operation) {
     case 'Convolution':
       return { layout, data: convolution(data) }
     case 'Low-pass':
-      return { layout, data: lowPass(data) }
+      return { layout, data: lowPass(data, config.cutoffFrequency) }
     case 'High-pass':
-      return { layout, data: highPass(data) }
+      return { layout, data: highPass(data, config.cutoffFrequency) }
     // case 'Time Shift':
     //   return { layout, data: timeShift(data, config.shiftAmount ?? 1) }
     // case 'Time Scale':
@@ -66,6 +67,7 @@ const applyOperation = (
 const Main = () => {
   const [shiftAmount, setShiftAmount] = useState(0)
   const [scaling, setScaling] = useState(1)
+  const [cutoffFrequency, setCutoffFrequency] = useState(1)
 
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
   const [operation, setOperation] = useState<null | Operation>()
@@ -85,19 +87,21 @@ const Main = () => {
   useEffect(() => {
     if (operation) {
       const result = applyOperation(operation, data, layout, {
-        shiftAmount,
-        scaling,
+        cutoffFrequency,
       })
       setResult(result)
     } else {
       setResult(null)
     }
-  }, [data, layout, operation, scaling, shiftAmount])
+  }, [cutoffFrequency, data, layout, operation])
 
-  // useEffect(() => {
-  //   const updatedData = convertDomain(domain, data)
-  //   setUpdatedData(updatedData)
-  // }, [data, domain])
+  useEffect(() => {
+    if (operation === 'High-pass') {
+      setCutoffFrequency(0)
+    } else if (operation === 'Low-pass') {
+      setCutoffFrequency(1)
+    }
+  }, [operation])
 
   const finalData = timeScale(
     timeShift(result?.data ?? data, shiftAmount),
@@ -198,6 +202,18 @@ const Main = () => {
                 type="number"
                 value={scaling}
                 onChange={(e) => setScaling(Number(e.target.value))}
+              />
+            </label>
+            <label className={operation?.includes('pass') ? '' : 'opacity-50'}>
+              <span className="mr-2">Cutoff frequency:</span>
+              <input
+                disabled={!operation?.includes('pass')}
+                step={0.1}
+                placeholder="Scale amount"
+                className="shadow-md px-2 rounded-lg w-14 disabled:opacity-50"
+                type="number"
+                value={cutoffFrequency}
+                onChange={(e) => setCutoffFrequency(Number(e.target.value))}
               />
             </label>
           </div>
