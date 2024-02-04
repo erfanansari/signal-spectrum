@@ -34,6 +34,10 @@ const applyOperation = (
   operation: Operation,
   data: Data[],
   layout: PartialLayout,
+  config: {
+    shiftAmount?: number
+    scaling?: number
+  },
 ): Result => {
   switch (operation) {
     case 'Convolution':
@@ -42,10 +46,10 @@ const applyOperation = (
       return { layout, data: lowPass(data) }
     case 'High-pass':
       return { layout, data: highPass(data) }
-    case 'Time Shift':
-      return { layout, data: timeShift(data, 2) }
-    case 'Time Scale':
-      return { layout, data: timeScale(data, 0.5) }
+    // case 'Time Shift':
+    //   return { layout, data: timeShift(data, config.shiftAmount ?? 1) }
+    // case 'Time Scale':
+    //   return { layout, data: timeScale(data, config.scaling ?? 1) }
     case 'Sampling':
       return sampling(data, layout, 2, 'frequency')
     // case 'Fast Fourier Transform (FFT)':
@@ -60,6 +64,9 @@ const applyOperation = (
 // const convertDomain = (domain: Domain, data: Data[]) => {}
 
 const Main = () => {
+  const [shiftAmount, setShiftAmount] = useState(1)
+  const [scaling, setScaling] = useState(1)
+
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
   const [operation, setOperation] = useState<null | Operation>()
   const [domain, setDomain] = useState<Domain>('time')
@@ -77,17 +84,30 @@ const Main = () => {
 
   useEffect(() => {
     if (operation) {
-      const result = applyOperation(operation, data, layout)
+      const result = applyOperation(operation, data, layout, {
+        shiftAmount,
+        scaling,
+      })
       setResult(result)
     } else {
       setResult(null)
     }
-  }, [data, layout, operation])
+  }, [data, layout, operation, scaling, shiftAmount])
 
   // useEffect(() => {
   //   const updatedData = convertDomain(domain, data)
   //   setUpdatedData(updatedData)
   // }, [data, domain])
+
+  const finalData = timeScale(
+    timeShift(result?.data ?? data, shiftAmount),
+    scaling,
+  )
+
+  const finalLayout = {
+    ...(result?.layout ?? layout),
+    ...defaultLayoutConfig,
+  }
 
   return (
     <>
@@ -146,23 +166,40 @@ const Main = () => {
           </div>
         </section>
         <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-xl p-4 rounded-lg">
-          <DynamicPlot
-            data={result?.data ?? data}
-            layout={{
-              ...(result?.layout ?? layout),
-              ...defaultLayoutConfig,
-            }}
-          />
-          <div className="mt-4 p-2.5 rounded-lg w-full">
-            <button
-              onClick={() => {
-                if (domain === 'time') setDomain('frequency')
-                if (domain === 'frequency') setDomain('time')
-              }}
-              className="font-semibold capitalize"
-            >
-              {domain}
-            </button>
+          <DynamicPlot data={finalData} layout={finalLayout} />
+          <div className="mt-4 p-2.5 rounded-lg w-full space-x-4">
+            <label>
+              <span className="mr-2">Domain:</span>
+              <button
+                onClick={() => {
+                  if (domain === 'time') setDomain('frequency')
+                  if (domain === 'frequency') setDomain('time')
+                }}
+                className="font-semibold capitalize"
+              >
+                {domain}
+              </button>
+            </label>
+            <label>
+              <span className="mr-2">Shift amount:</span>
+              <input
+                placeholder="Shift amount"
+                className="shadow-md px-2 rounded-lg w-14"
+                type="number"
+                value={shiftAmount}
+                onChange={(e) => setShiftAmount(Number(e.target.value))}
+              />
+            </label>
+            <label>
+              <span className="mr-2">Scale amount:</span>
+              <input
+                placeholder="Scale amount"
+                className="shadow-md px-2 rounded-lg w-14"
+                type="number"
+                value={scaling}
+                onChange={(e) => setScaling(Number(e.target.value))}
+              />
+            </label>
           </div>
         </section>
       </main>

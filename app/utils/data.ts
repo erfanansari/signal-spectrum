@@ -327,6 +327,6 @@ export const operationLabels: Operation[] = [
   'Sampling',
   'Low-pass',
   'High-pass',
-  'Time Shift',
-  'Time Scale',
+  // 'Time Shift',
+  // 'Time Scale',
 ]
