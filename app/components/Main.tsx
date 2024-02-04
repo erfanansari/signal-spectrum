@@ -188,7 +188,7 @@ const Main = () => {
               <span className="mr-2">Shift amount:</span>
               <input
                 placeholder="Shift amount"
-                className="shadow-md px-2 rounded-lg w-14"
+                className="shadow-md px-2 rounded-lg w-16"
                 type="number"
                 value={shiftAmount}
                 onChange={(e) => setShiftAmount(Number(e.target.value))}
@@ -198,19 +198,27 @@ const Main = () => {
               <span className="mr-2">Scale amount:</span>
               <input
                 placeholder="Scale amount"
-                className="shadow-md px-2 rounded-lg w-14"
+                className="shadow-md px-2 rounded-lg w-16"
                 type="number"
+                step={0.1}
                 value={scaling}
                 onChange={(e) => setScaling(Number(e.target.value))}
               />
             </label>
-            <label className={operation?.includes('pass') ? '' : 'opacity-50'}>
+            <label
+              className={operation?.includes('pass') ? '' : 'opacity-50'}
+              title={
+                operation?.includes('pass')
+                  ? 'Cutoff frequency:'
+                  : 'Choose High-pass or Low-pass operation to enable this field'
+              }
+            >
               <span className="mr-2">Cutoff frequency:</span>
               <input
                 disabled={!operation?.includes('pass')}
                 step={0.1}
                 placeholder="Scale amount"
-                className="shadow-md px-2 rounded-lg w-14 disabled:opacity-50"
+                className="shadow-md px-2 rounded-lg w-16 disabled:opacity-50"
                 type="number"
                 value={cutoffFrequency}
                 onChange={(e) => setCutoffFrequency(Number(e.target.value))}
