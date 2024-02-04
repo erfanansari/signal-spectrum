@@ -54,12 +54,20 @@ const convolveSignals = (signal1: number[], signal2: number[]) => {
   return result
 }
 
-export const timeShift = (data: Data[], shiftAmount: number) =>
+export const timeShift = (
+  data: Data[],
+  shiftAmount: {
+    x: number
+    y: number
+  },
+) =>
   // Apply time shifting to each 'x' data series of the base signal
   data.map((datum) => ({
     ...datum,
     // @ts-expect-error fix later
-    x: datum.x.map((x) => x + shiftAmount), // Shift each 'x' value by the shiftAmount
+    x: datum.x.map((x) => x + shiftAmount.x), // Shift each 'x' value by the shiftAmount
+    // @ts-expect-error fix later
+    y: datum.y.map((y) => y + shiftAmount.y), // Shift each 'y' value by the shiftAmount
     name: `${datum.name} (Time Shifted)`,
   }))
 

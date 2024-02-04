@@ -65,7 +65,10 @@ const applyOperation = (
 // const convertDomain = (domain: Domain, data: Data[]) => {}
 
 const Main = () => {
-  const [shiftAmount, setShiftAmount] = useState(0)
+  const [shiftAmount, setShiftAmount] = useState({
+    x: 0,
+    y: 0,
+  })
   const [scaling, setScaling] = useState(1)
   const [cutoffFrequency, setCutoffFrequency] = useState(1)
 
@@ -185,13 +188,33 @@ const Main = () => {
               </button>
             </label>
             <label>
-              <span className="mr-2">Shift amount:</span>
+              <span className="mr-2">Shift amount (x-axis):</span>
               <input
                 placeholder="Shift amount"
                 className="shadow-md px-2 rounded-lg w-16"
                 type="number"
-                value={shiftAmount}
-                onChange={(e) => setShiftAmount(Number(e.target.value))}
+                value={shiftAmount.x}
+                onChange={(e) =>
+                  setShiftAmount((prev) => ({
+                    ...prev,
+                    x: Number(e.target.value),
+                  }))
+                }
+              />
+            </label>
+            <label>
+              <span className="mr-2">Shift amount (y-axis):</span>
+              <input
+                placeholder="Shift amount"
+                className="shadow-md px-2 rounded-lg w-16"
+                type="number"
+                value={shiftAmount.y}
+                onChange={(e) =>
+                  setShiftAmount((prev) => ({
+                    ...prev,
+                    y: Number(e.target.value),
+                  }))
+                }
               />
             </label>
             <label>
