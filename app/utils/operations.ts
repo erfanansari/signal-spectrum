@@ -1,5 +1,5 @@
 import { Data } from 'plotly.js'
-import { Domain, PartialLayout, Result } from '../types'
+import { PartialLayout, Result } from '../types'
 
 export const lowPass = (data: Data[], cutoffFrequency = 0.5) =>
   data.map((datum) => ({
@@ -19,9 +19,25 @@ export const highPass = (data: Data[], cutoffFrequency = 0.5) =>
     name: `${datum.name} (High-pass Filtered)`,
   }))
 
-export const convolution = (data: Data[]) => {
+const convolveSignals = (signal1: number[], signal2: number[]) => {
+  const resultLength = signal1.length + signal2.length - 1
+  const result = new Array(resultLength).fill(0)
+
+  for (let i = 0; i < signal1.length; i++) {
+    for (let j = 0; j < signal2.length; j++) {
+      result[i + j] += signal1[i] * signal2[j]
+    }
+  }
+
+  return result
+}
+
+export const convolution = (
+  data: Data[],
+  layout: PartialLayout,
+  impulseResponse: number[],
+): Result => {
   // Define a simple impulse response for demonstration purposes
-  const impulseResponse = [0.5, 1, 0.5]
 
   // Perform convolution on each 'y' data series of the base signal
   const convolvedData = data.map((datum) => {
@@ -38,20 +54,24 @@ export const convolution = (data: Data[]) => {
     return datum
   })
 
-  return convolvedData
-}
-
-const convolveSignals = (signal1: number[], signal2: number[]) => {
-  const resultLength = signal1.length + signal2.length - 1
-  const result = new Array(resultLength).fill(0)
-
-  for (let i = 0; i < signal1.length; i++) {
-    for (let j = 0; j < signal2.length; j++) {
-      result[i + j] += signal1[i] * signal2[j]
-    }
+  // Update layout to reflect the convolution operation
+  const updatedLayout = {
+    ...layout,
+    title: `${layout.title} (Convolved)`,
+    xaxis: {
+      ...layout.xaxis,
+      title: 'Discrete Time (Sample Number)',
+      zeroline: true,
+    },
+    yaxis: {
+      ...layout.yaxis,
+      title: 'Amplitude',
+      zeroline: true,
+    },
+    margin: layout.margin,
   }
 
-  return result
+  return { data: convolvedData, layout: updatedLayout }
 }
 
 export const timeShift = (
@@ -84,40 +104,103 @@ export const sampling = (
   data: Data[],
   layout: PartialLayout,
   samplingRate: number,
-  domain: Domain,
 ): Result => {
-  const sampledData = data.map((datum) => ({
-    ...datum,
-    // @ts-expect-error fix later
-    x: datum.x.filter((_, index) => index % samplingRate === 0),
-    // @ts-expect-error fix later
-    y: datum.y.filter((_, index) => index % samplingRate === 0),
-    name: `${datum.name} (Sampled)`,
-  }))
+  const sampledData = data.map(
+    (datum) =>
+      ({
+        ...datum,
+        // @ts-expect-error fix later
+        x: datum.x.filter((_, index) => index % samplingRate === 0),
+        // @ts-expect-error fix later
+        y: datum.y.filter((_, index) => index % samplingRate === 0),
+        name: `${datum.name} (Sampled)`,
+      } as Data),
+  )
 
-  // Determine if the original signal is in time or frequency domain
-
+  // Update layout to reflect the sampling operation
   const updatedLayout = {
     ...layout,
     title: `${layout.title} (Sampled)`,
     xaxis: {
       ...layout.xaxis,
-      // Update x-axis title based on the domain
-      title:
-        domain === 'time'
-          ? 'Discrete Time (Sample Number)'
-          : 'Discrete Frequency (Bin)',
+      title: 'Discrete Time (Sample Number)',
       zeroline: true,
     },
     yaxis: {
       ...layout.yaxis,
-      // Keep y-axis title as is, since sampling affects the x-axis domain representation
-      // @ts-expect-error fix later
-      title: layout.yaxis.title,
+      title: 'Amplitude',
       zeroline: true,
     },
     margin: layout.margin,
   }
 
   return { data: sampledData, layout: updatedLayout }
+}
+
+export const fft = (data: Data[], layout: PartialLayout): Result => {
+  const fftData = data.map((datum) => {
+    // Ensure 'y' exists and is an array
+    if ('y' in datum && Array.isArray(datum.y)) {
+      const fftY = new Array(datum.y.length).fill(0)
+      return {
+        ...datum,
+        y: fftY,
+        name: `${datum.name} (FFT)`,
+      }
+    }
+    return datum
+  })
+
+  // Update layout to reflect the FFT operation
+  const updatedLayout = {
+    ...layout,
+    title: `${layout.title} (FFT)`,
+    xaxis: {
+      ...layout.xaxis,
+      title: 'Frequency (Hz)',
+      zeroline: true,
+    },
+    yaxis: {
+      ...layout.yaxis,
+      title: 'Magnitude',
+      zeroline: true,
+    },
+    margin: layout.margin,
+  }
+
+  return { data: fftData, layout: updatedLayout }
+}
+
+export const dft = (data: Data[], layout: PartialLayout): Result => {
+  const dftData = data.map((datum) => {
+    // Ensure 'y' exists and is an array
+    if ('y' in datum && Array.isArray(datum.y)) {
+      const dftY = new Array(datum.y.length).fill(0)
+      return {
+        ...datum,
+        y: dftY,
+        name: `${datum.name} (DFT)`,
+      }
+    }
+    return datum
+  })
+
+  // Update layout to reflect the DFT operation
+  const updatedLayout = {
+    ...layout,
+    title: `${layout.title} (DFT)`,
+    xaxis: {
+      ...layout.xaxis,
+      title: 'Frequency (Hz)',
+      zeroline: true,
+    },
+    yaxis: {
+      ...layout.yaxis,
+      title: 'Magnitude',
+      zeroline: true,
+    },
+    margin: layout.margin,
+  }
+
+  return { data: dftData, layout: updatedLayout }
 }

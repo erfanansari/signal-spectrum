@@ -4,16 +4,12 @@ import dynamic from 'next/dynamic'
 
 import { Data } from 'plotly.js'
 import { useEffect, useState } from 'react'
-import type {
-  BaseSignal,
-  Domain,
-  Operation,
-  PartialLayout,
-  Result,
-} from '../types'
+import type { BaseSignal, Operation, PartialLayout, Result } from '../types'
 import { operationLabels, signalLabels, signals } from '../utils/data'
 import {
   convolution,
+  dft,
+  fft,
   highPass,
   lowPass,
   sampling,
@@ -38,31 +34,30 @@ const applyOperation = (
     // shiftAmount?: number
     // scaling?: number
     cutoffFrequency?: number
+    impulseResponse?: number[]
   },
 ): Result => {
   switch (operation) {
     case 'Convolution':
-      return { layout, data: convolution(data) }
+      return convolution(
+        data,
+        layout,
+        config.impulseResponse ?? [1, 1, 1, 1, 1],
+      )
     case 'Low-pass':
       return { layout, data: lowPass(data, config.cutoffFrequency) }
     case 'High-pass':
       return { layout, data: highPass(data, config.cutoffFrequency) }
-    // case 'Time Shift':
-    //   return { layout, data: timeShift(data, config.shiftAmount ?? 1) }
-    // case 'Time Scale':
-    //   return { layout, data: timeScale(data, config.scaling ?? 1) }
     case 'Sampling':
-      return sampling(data, layout, 2, 'frequency')
-    // case 'Fast Fourier Transform (FFT)':
-    //   return fft(data)
-    // case 'Discrete Fourier Transform (DFT)':
-    //   return dft(data)
+      return sampling(data, layout, 2)
+    case 'Fast Fourier Transform (FFT)':
+      return fft(data, layout)
+    case 'Discrete Fourier Transform (DFT)':
+      return dft(data, layout)
     default:
       return { data, layout }
   }
 }
-
-// const convertDomain = (domain: Domain, data: Data[]) => {}
 
 const Main = () => {
   const [shiftAmount, setShiftAmount] = useState({
@@ -71,10 +66,10 @@ const Main = () => {
   })
   const [scaling, setScaling] = useState(1)
   const [cutoffFrequency, setCutoffFrequency] = useState(1)
+  const [impulseResponse, setImpulseResponse] = useState([1, 1, 1, 1, 1])
 
   const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
   const [operation, setOperation] = useState<null | Operation>()
-  // const [domain, setDomain] = useState<Domain>('time')
   const { data, layout } = signals[baseSignal]
 
   const [result, setResult] = useState<null | Result>(signals[baseSignal])
@@ -91,12 +86,13 @@ const Main = () => {
     if (operation) {
       const result = applyOperation(operation, data, layout, {
         cutoffFrequency,
+        impulseResponse,
       })
       setResult(result)
     } else {
       setResult(null)
     }
-  }, [cutoffFrequency, data, layout, operation])
+  }, [cutoffFrequency, data, impulseResponse, layout, operation])
 
   useEffect(() => {
     if (operation === 'High-pass') {
@@ -118,10 +114,10 @@ const Main = () => {
 
   return (
     <>
-      <h1 className="font-bold text-center mt-3.5 text-[26px]">
+      <h1 className="font-bold text-center text-[26px] shadow-sm py-2.5">
         Signal Spectrum
       </h1>
-      <main className="p-10 pt-3 grid grid-cols-12 gap-x-4">
+      <main className="p-8 grid grid-cols-12 gap-x-4">
         <section className="col-span-full lg:col-span-3 flex flex-col gap-y-4">
           <div className="shadow-md p-4 rounded-lg">
             <h2 className="text-xl my-4">
@@ -142,7 +138,7 @@ const Main = () => {
               ))}
             </div>
           </div>
-          <div className="shadow-md p-4 rounded-lg">
+          <div className="shadow-md p-4 rounded-lg h-full">
             <h2 className="text-xl my-4">
               Operation:{' '}
               <span className="font-semibold">
@@ -172,7 +168,7 @@ const Main = () => {
             </div>
           </div>
         </section>
-        <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-xl p-4 rounded-lg">
+        <section className="flex flex-col col-span-full lg:col-span-9 max-lg:mt-12 shadow-md p-4 rounded-lg">
           <DynamicPlot
             data={finalData}
             layout={finalLayout}
@@ -252,6 +248,28 @@ const Main = () => {
                 type="number"
                 value={cutoffFrequency}
                 onChange={(e) => setCutoffFrequency(Number(e.target.value))}
+              />
+            </label>
+            <label
+              className={operation === 'Convolution' ? '' : 'opacity-50'}
+              title={
+                operation === 'Convolution'
+                  ? 'Impulse response:'
+                  : 'Choose Convolution operation to enable this field'
+              }
+            >
+              <span className="mr-2">Impulse response:</span>
+              <input
+                disabled={operation !== 'Convolution'}
+                placeholder="Impulse response"
+                className="shadow-md px-2 rounded-lg w-16 disabled:opacity-50"
+                type="text"
+                value={impulseResponse.join(',')}
+                onChange={(e) =>
+                  setImpulseResponse(
+                    e.target.value.split(',').map((i) => Number(i)),
+                  )
+                }
               />
             </label>
           </div>
