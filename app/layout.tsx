@@ -6,7 +6,8 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Signal Spectrum',
-  description: 'Signal app',
+  description:
+    'Fundamentals of signal processing with interactive visualizations',
 }
 
 export default function RootLayout({
