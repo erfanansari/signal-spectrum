@@ -41,9 +41,10 @@ export const convolution = (
 
   // Perform convolution on each 'y' data series of the base signal
   const convolvedData = data.map((datum) => {
-    // Ensure 'y' exists and is an array
+    // Ensure 'y' exists and is an array of numbers
     if ('y' in datum && Array.isArray(datum.y)) {
-      const convolvedY = convolveSignals(datum.y, impulseResponse)
+      // Cast to number array - our signal data is guaranteed to be numbers
+      const convolvedY = convolveSignals(datum.y as number[], impulseResponse)
       return {
         ...datum,
         y: convolvedY,
