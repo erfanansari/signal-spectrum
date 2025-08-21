@@ -221,7 +221,7 @@ export const signals: Record<
       {
         x: Array.from({ length: 1000 }, (_, i) => i / 100), // Generating x values from 0 to 10
         y: Array.from({ length: 1000 }, (_, i) => {
-          let t = (i / 100) % 2 // Period of the triangle wave is 2
+          const t = (i / 100) % 2 // Period of the triangle wave is 2
           if (t < 1) return t // Ascending slope
           else return 2 - t // Descending slope
         }),
@@ -255,9 +255,9 @@ export const signals: Record<
       {
         x: Array.from({ length: 1000 }, (_, i) => i / 100), // Time scale from 0 to 10
         y: Array.from({ length: 1000 }, (_, i) => {
-          let period = 2 // Total period for high and low
-          let pulseWidth = 1 // Width of the high pulse
-          let t = (i / 100) % period // Time within the period
+          const period = 2 // Total period for high and low
+          const pulseWidth = 1 // Width of the high pulse
+          const t = (i / 100) % period // Time within the period
           return t < pulseWidth ? 1 : 0 // High for the pulse width, then low
         }),
         mode: 'lines',
@@ -283,7 +283,7 @@ export const signals: Record<
       {
         x: Array.from({ length: 2000 }, (_, i) => (i - 1000) / 100), // Time scale from -10 to 10
         y: Array.from({ length: 2000 }, (_, i) => {
-          let t = (i - 1000) / 100
+          const t = (i - 1000) / 100
           return t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t) // sinc(t)
         }),
         mode: 'lines',
