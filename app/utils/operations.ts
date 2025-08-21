@@ -43,7 +43,6 @@ export const convolution = (
   const convolvedData = data.map((datum) => {
     // Ensure 'y' exists and is an array
     if ('y' in datum && Array.isArray(datum.y)) {
-      // @ts-expect-error fix later
       const convolvedY = convolveSignals(datum.y, impulseResponse)
       return {
         ...datum,
