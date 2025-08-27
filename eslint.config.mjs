@@ -4,7 +4,7 @@ const compat = new FlatCompat({
   baseDirectory: import.meta.dirname,
 })
 
-export default [
+const eslintConfig = [
   // Global ignores
   {
     ignores: [
@@ -13,9 +13,12 @@ export default [
       'out/**',
       '.vercel/**',
       'next-env.d.ts',
-      '*.config.*',
     ],
   },
   // Next.js configurations with TypeScript support
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...compat.config({
+    extends: ['next/core-web-vitals', 'next/typescript'],
+  }),
 ]
+
+export default eslintConfig
