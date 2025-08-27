@@ -46,10 +46,10 @@ importers:
         specifier: ^22.16.5
         version: 22.17.2
       '@types/react':
-        specifier: ^19.1.10
+        specifier: ^19.1.12
         version: 19.1.12
       '@types/react-dom':
-        specifier: ^19.1.7
+        specifier: ^19.1.8
         version: 19.1.8(@types/react@19.1.12)
       autoprefixer:
         specifier: ^10.4.21
