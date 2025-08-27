@@ -57,15 +57,15 @@ export const convolution = (
   // Update layout to reflect the convolution operation
   const updatedLayout = {
     ...layout,
-    title: `${layout.title} (Convolved)`,
+    title: { text: `${typeof layout.title === 'object' ? layout.title.text : layout.title} (Convolved)` },
     xaxis: {
       ...layout.xaxis,
-      title: 'Discrete Time (Sample Number)',
+      title: { text: 'Discrete Time (Sample Number)' },
       zeroline: true,
     },
     yaxis: {
       ...layout.yaxis,
-      title: 'Amplitude',
+      title: { text: 'Amplitude' },
       zeroline: true,
     },
     margin: layout.margin,
@@ -120,15 +120,15 @@ export const sampling = (
   // Update layout to reflect the sampling operation
   const updatedLayout = {
     ...layout,
-    title: `${layout.title} (Sampled)`,
+    title: { text: `${typeof layout.title === 'object' ? layout.title.text : layout.title} (Sampled)` },
     xaxis: {
       ...layout.xaxis,
-      title: 'Discrete Time (Sample Number)',
+      title: { text: 'Discrete Time (Sample Number)' },
       zeroline: true,
     },
     yaxis: {
       ...layout.yaxis,
-      title: 'Amplitude',
+      title: { text: 'Amplitude' },
       zeroline: true,
     },
     margin: layout.margin,
@@ -154,15 +154,15 @@ export const fft = (data: Data[], layout: PartialLayout): Result => {
   // Update layout to reflect the FFT operation
   const updatedLayout = {
     ...layout,
-    title: `${layout.title} (FFT)`,
+    title: { text: `${typeof layout.title === 'object' ? layout.title.text : layout.title} (FFT)` },
     xaxis: {
       ...layout.xaxis,
-      title: 'Frequency (Hz)',
+      title: { text: 'Frequency (Hz)' },
       zeroline: true,
     },
     yaxis: {
       ...layout.yaxis,
-      title: 'Magnitude',
+      title: { text: 'Magnitude' },
       zeroline: true,
     },
     margin: layout.margin,
@@ -188,15 +188,15 @@ export const dft = (data: Data[], layout: PartialLayout): Result => {
   // Update layout to reflect the DFT operation
   const updatedLayout = {
     ...layout,
-    title: `${layout.title} (DFT)`,
+    title: { text: `${typeof layout.title === 'object' ? layout.title.text : layout.title} (DFT)` },
     xaxis: {
       ...layout.xaxis,
-      title: 'Frequency (Hz)',
+      title: { text: 'Frequency (Hz)' },
       zeroline: true,
     },
     yaxis: {
       ...layout.yaxis,
-      title: 'Magnitude',
+      title: { text: 'Magnitude' },
       zeroline: true,
     },
     margin: layout.margin,

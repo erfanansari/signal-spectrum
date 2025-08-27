@@ -20,13 +20,13 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Unit Step Function',
+      title: { text: 'Unit Step Function' },
       xaxis: {
-        title: 'Time',
+        title: { text: 'Time' },
         zeroline: true, // Emphasize the zero point on the time axis
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         range: [-0.1, 1.1], // Ensure the full step is clearly visible
         zeroline: true, // Emphasize the zero level on the amplitude axis
       },
@@ -42,14 +42,14 @@ export const signals: Record<
   },
   'Impulse': {
     layout: {
-      title: 'Impulse',
+      title: { text: 'Impulse' },
       xaxis: {
-        title: 'Time',
+        title: { text: 'Time' },
         zeroline: true, // Emphasize the zero point on the time axis
         range: [-1, 1], // Setting a range around the impulse for clarity
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         range: [-0.1, 1.1], // Ensuring the line is clearly visible without implying infinite height
         zeroline: false, // Optionally, remove the zero line for a cleaner look
       },
@@ -85,15 +85,15 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Sinusoidal',
+      title: { text: 'Sinusoidal' },
       xaxis: {
-        title: 'Time (in terms of π radians)',
+        title: { text: 'Time (in terms of π radians)' },
         tickvals: [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, 2 * Math.PI], // Specify tick values at key points
         ticktext: ['0', 'π/2', 'π', '3π/2', '2π'], // Label ticks with π notation
         zeroline: true, // Emphasize the zero point on the time axis
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         zeroline: true, // Emphasize the zero level on the amplitude axis
       },
       margin: {
@@ -116,13 +116,13 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Exponential Decay',
+      title: { text: 'Exponential Decay' },
       xaxis: {
-        title: 'Time',
+        title: { text: 'Time' },
         zeroline: true, // Emphasize the zero point on the time axis
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         zeroline: false, // No need to emphasize the zero level in this context
       },
       margin: {
@@ -145,13 +145,13 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Exponential Growth',
+      title: { text: 'Exponential Growth' },
       xaxis: {
-        title: 'Time',
+        title: { text: 'Time' },
         zeroline: true, // Emphasize the zero point on the time axis
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         range: [0, Math.exp(5)], // Adjust based on the expected range of growth
         zeroline: false, // Optionally remove the zero line for a cleaner look
       },
@@ -177,15 +177,15 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Cosine',
+      title: { text: 'Cosine' },
       xaxis: {
-        title: 'Time (in terms of π radians)',
+        title: { text: 'Time (in terms of π radians)' },
         tickvals: [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, 2 * Math.PI], // Key points in terms of π
         ticktext: ['0', 'π/2', 'π', '3π/2', '2π'], // Label ticks with π notation
         zeroline: true,
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         range: [-1.1, 1.1], // Ensure amplitude is fully visible
         zeroline: true,
       },
@@ -211,9 +211,9 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Gaussian',
-      xaxis: { title: 'Time' },
-      yaxis: { title: 'Amplitude' },
+      title: { text: 'Gaussian' },
+      xaxis: { title: { text: 'Time' } },
+      yaxis: { title: { text: 'Amplitude' } },
     },
   },
   'Triangle-Wave': {
@@ -231,13 +231,13 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Triangle Wave',
+      title: { text: 'Triangle Wave' },
       xaxis: {
-        title: 'Time',
+        title: { text: 'Time' },
         zeroline: true,
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         range: [0, 1], // Adjusting the range to fit the triangle wave's amplitude
         zeroline: true,
       },
@@ -267,13 +267,13 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Rectangular Pulse Train',
+      title: { text: 'Rectangular Pulse Train' },
       xaxis: {
-        title: 'Time',
+        title: { text: 'Time' },
         range: [0, 10],
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         range: [-0.1, 1.1], // Adjust so it does not go below zero
       },
     },
@@ -292,14 +292,14 @@ export const signals: Record<
       },
     ],
     layout: {
-      title: 'Sinc',
+      title: { text: 'Sinc' },
       xaxis: {
-        title: 'Time',
+        title: { text: 'Time' },
         zeroline: true,
         range: [-10, 10], // Adjust range to ensure proper visibility of the sinc function
       },
       yaxis: {
-        title: 'Amplitude',
+        title: { text: 'Amplitude' },
         zeroline: true,
         range: [-0.3, 1.2], // Adjust range to include the peak and some troughs
       },

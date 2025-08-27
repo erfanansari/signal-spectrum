@@ -75,7 +75,9 @@ const Main = () => {
   const [result, setResult] = useState<null | Result>(signals[baseSignal])
 
   const defaultLayoutConfig: PartialLayout = {
-    title: `${layout.title}${operation ? ` with ${operation}` : ''}`,
+    title: {
+      text: `${typeof layout.title === 'object' ? layout.title.text : layout.title}${operation ? ` with ${operation}` : ''}`,
+    },
     transition: {
       duration: 500,
       easing: 'cubic-in-out',
