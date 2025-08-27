@@ -4,20 +4,18 @@ const compat = new FlatCompat({
   baseDirectory: import.meta.dirname,
 })
 
-const eslintConfig = [
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+export default [
+  // Global ignores
   {
     ignores: [
       '.next/**',
       'node_modules/**',
       'out/**',
       '.vercel/**',
-      '*.config.js',
-      '*.config.ts',
-      '*.config.mjs',
       'next-env.d.ts',
+      '*.config.*',
     ],
   },
+  // Next.js configurations with TypeScript support
+  ...compat.extends('next/core-web-vitals', 'next/typescript'),
 ]
-
-export default eslintConfig
