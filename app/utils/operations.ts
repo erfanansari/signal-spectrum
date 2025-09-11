@@ -2,22 +2,79 @@ import { Data } from 'plotly.js'
 import { PartialLayout, Result } from '../types'
 
 export const lowPass = (data: Data[], cutoffFrequency = 0.5) =>
-  data.map((datum) => ({
-    ...datum,
-    // @ts-expect-error fix later
-    y: datum.y.map((y) => y * cutoffFrequency),
-    name: `${datum.name} (Low-pass Filtered)`,
-  }))
+  data.map((datum) => {
+    if ('y' in datum && Array.isArray(datum.y)) {
+      const signalData = datum.y as number[]
+
+      // Simple smoothing filter (low-pass)
+      const windowSize = Math.max(1, Math.floor(signalData.length * cutoffFrequency * 0.1))
+      const filtered = new Array(signalData.length).fill(0)
+
+      for (let i = 0; i < signalData.length; i++) {
+        let sum = 0
+        let count = 0
+
+        // Use a smaller window for better performance
+        const start = Math.max(0, i - windowSize)
+        const end = Math.min(signalData.length - 1, i + windowSize)
+
+        for (let j = start; j <= end; j++) {
+          sum += signalData[j]
+          count++
+        }
+
+        filtered[i] = count > 0 ? sum / count : signalData[i]
+      }
+
+      return {
+        ...datum,
+        y: filtered,
+        name: `${datum.name} (Low-pass Filtered)`,
+        line: { color: '#10b981' }
+      } as Data
+    }
+    return datum
+  })
 
 export const highPass = (data: Data[], cutoffFrequency = 0.5) =>
-  data.map((datum) => ({
-    ...datum,
-    // @ts-expect-error fix later
-    y: datum.y.map((y, index) =>
-      index % 2 === 0 ? y * (1 - cutoffFrequency) : y,
-    ),
-    name: `${datum.name} (High-pass Filtered)`,
-  }))
+  data.map((datum) => {
+    if ('y' in datum && Array.isArray(datum.y)) {
+      const signalData = datum.y as number[]
+
+      // High-pass filter: signal - low-pass filtered signal
+      const windowSize = Math.max(1, Math.floor(signalData.length * cutoffFrequency * 0.1))
+      const lowPassFiltered = new Array(signalData.length).fill(0)
+
+      // Apply low-pass filter first
+      for (let i = 0; i < signalData.length; i++) {
+        let sum = 0
+        let count = 0
+
+        const start = Math.max(0, i - windowSize)
+        const end = Math.min(signalData.length - 1, i + windowSize)
+
+        for (let j = start; j <= end; j++) {
+          sum += signalData[j]
+          count++
+        }
+
+        lowPassFiltered[i] = count > 0 ? sum / count : signalData[i]
+      }
+
+      // High-pass = original - low-pass
+      const highPassFiltered = signalData.map((original, i) =>
+        original - lowPassFiltered[i]
+      )
+
+      return {
+        ...datum,
+        y: highPassFiltered,
+        name: `${datum.name} (High-pass Filtered)`,
+        line: { color: '#f59e0b' }
+      } as Data
+    }
+    return datum
+  })
 
 const convolveSignals = (signal1: number[], signal2: number[]) => {
   const resultLength = signal1.length + signal2.length - 1
@@ -37,19 +94,48 @@ export const convolution = (
   layout: PartialLayout,
   impulseResponse: number[],
 ): Result => {
-  // Define a simple impulse response for demonstration purposes
+  // Validate impulse response
+  const validImpulseResponse = impulseResponse.length > 0 ? impulseResponse : [1, 0.5, 0.25]
 
   // Perform convolution on each 'y' data series of the base signal
   const convolvedData = data.map((datum) => {
     // Ensure 'y' exists and is an array of numbers
     if ('y' in datum && Array.isArray(datum.y)) {
+      const signalData = datum.y as number[]
+
+      // Limit signal length for performance
+      const maxLength = 1000
+      const truncatedSignal = signalData.length > maxLength
+        ? signalData.slice(0, maxLength)
+        : signalData
+
       // Cast to number array - our signal data is guaranteed to be numbers
-      const convolvedY = convolveSignals(datum.y as number[], impulseResponse)
+      const convolvedY = convolveSignals(truncatedSignal, validImpulseResponse)
+
+      // Adjust x-axis to match the new length
+      const originalX = datum.x as number[]
+      const truncatedX = originalX.length > maxLength
+        ? originalX.slice(0, maxLength)
+        : originalX
+
+      const newX = Array.from({ length: convolvedY.length }, (_, i) => {
+        if (i < truncatedX.length) {
+          return truncatedX[i]
+        } else {
+          // Extend the x-axis linearly
+          const lastValue = truncatedX[truncatedX.length - 1]
+          const step = truncatedX.length > 1 ? truncatedX[1] - truncatedX[0] : 1
+          return lastValue + (i - truncatedX.length + 1) * step
+        }
+      })
+
       return {
         ...datum,
+        x: newX,
         y: convolvedY,
         name: `${datum.name} (Convolved)`,
-      }
+        line: { color: '#ef4444' }
+      } as Data
     }
     return datum
   })
@@ -137,70 +223,48 @@ export const sampling = (
   return { data: sampledData, layout: updatedLayout }
 }
 
-export const fft = (data: Data[], layout: PartialLayout): Result => {
-  const fftData = data.map((datum) => {
-    // Ensure 'y' exists and is an array
+// Simple smoothing operation
+export const smoothing = (data: Data[], smoothingFactor = 0.5) =>
+  data.map((datum) => {
     if ('y' in datum && Array.isArray(datum.y)) {
-      const fftY = new Array(datum.y.length).fill(0)
+      const signalData = datum.y as number[]
+      const smoothed = new Array(signalData.length).fill(0)
+
+      // Simple exponential smoothing
+      smoothed[0] = signalData[0]
+      for (let i = 1; i < signalData.length; i++) {
+        smoothed[i] = smoothingFactor * signalData[i] + (1 - smoothingFactor) * smoothed[i - 1]
+      }
+
       return {
         ...datum,
-        y: fftY,
-        name: `${datum.name} (FFT)`,
-      }
+        y: smoothed,
+        name: `${datum.name} (Smoothed)`,
+        line: { color: '#06b6d4' }
+      } as Data
     }
     return datum
   })
 
-  // Update layout to reflect the FFT operation
-  const updatedLayout = {
-    ...layout,
-    title: { text: `${typeof layout.title === 'object' ? layout.title.text : layout.title} (FFT)` },
-    xaxis: {
-      ...layout.xaxis,
-      title: { text: 'Frequency (Hz)' },
-      zeroline: true,
-    },
-    yaxis: {
-      ...layout.yaxis,
-      title: { text: 'Magnitude' },
-      zeroline: true,
-    },
-    margin: layout.margin,
-  }
-
-  return { data: fftData, layout: updatedLayout }
-}
-
-export const dft = (data: Data[], layout: PartialLayout): Result => {
-  const dftData = data.map((datum) => {
-    // Ensure 'y' exists and is an array
+// Simple differentiation operation
+export const differentiation = (data: Data[]) =>
+  data.map((datum) => {
     if ('y' in datum && Array.isArray(datum.y)) {
-      const dftY = new Array(datum.y.length).fill(0)
+      const signalData = datum.y as number[]
+      const differentiated = new Array(signalData.length).fill(0)
+
+      // Simple first-order difference
+      differentiated[0] = 0
+      for (let i = 1; i < signalData.length; i++) {
+        differentiated[i] = signalData[i] - signalData[i - 1]
+      }
+
       return {
         ...datum,
-        y: dftY,
-        name: `${datum.name} (DFT)`,
-      }
+        y: differentiated,
+        name: `${datum.name} (Differentiated)`,
+        line: { color: '#f97316' }
+      } as Data
     }
     return datum
   })
-
-  // Update layout to reflect the DFT operation
-  const updatedLayout = {
-    ...layout,
-    title: { text: `${typeof layout.title === 'object' ? layout.title.text : layout.title} (DFT)` },
-    xaxis: {
-      ...layout.xaxis,
-      title: { text: 'Frequency (Hz)' },
-      zeroline: true,
-    },
-    yaxis: {
-      ...layout.yaxis,
-      title: { text: 'Magnitude' },
-      zeroline: true,
-    },
-    margin: layout.margin,
-  }
-
-  return { data: dftData, layout: updatedLayout }
-}

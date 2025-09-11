@@ -322,9 +322,9 @@ export const signalLabels: BaseSignal[] = [
 
 export const operationLabels: Operation[] = [
   'Convolution',
-  'Fast Fourier Transform (FFT)',
-  'Discrete Fourier Transform (DFT)',
   'Sampling',
   'Low-pass',
   'High-pass',
+  'Smoothing',
+  'Differentiation',
 ]

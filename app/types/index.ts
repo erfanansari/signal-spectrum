@@ -17,10 +17,8 @@ export type Operation =
   | 'Sampling'
   | 'Low-pass'
   | 'High-pass'
-  | 'Time Shift'
-  | 'Time Scale'
-  | 'Fast Fourier Transform (FFT)'
-  | 'Discrete Fourier Transform (DFT)'
+  | 'Smoothing'
+  | 'Differentiation'
 
 export type Domain = 'time' | 'frequency'
 
