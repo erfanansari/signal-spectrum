@@ -100,7 +100,6 @@ There is no dark mode or light mode toggle, but the design is such that it looks
 - Use existing mathjs library for equation parsing
 - Maintain current clean UI/UX design
 - Focus on core signals & systems curriculum topics
-- Clear labels: Show "(Enable filtering)" and "(Enable convolution)" for example when not applicable
 
 
 ### Success Criteria
@@ -135,3 +134,6 @@ There is no dark mode or light mode toggle, but the design is such that it looks
 ## Todos and Improvements checklist
 
 - [x] Update design and layout
+- [x] Clear labels: Show "(Enable filtering)" and "(Enable convolution)" for example when not applicable
+- [x] Add baseSignal prop to CustomEquation component
+- [x] Implement equation input parsing with mathjs
