@@ -1,6 +1,16 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { 
+  RiSoundModuleLine,
+  RiBarChartBoxLine,
+  RiFilter3Line,
+  RiFilter2Line,
+  RiLineChartLine,
+  RiPulseLine,
+  RiSettings3Line,
+  RiDeleteBin6Line
+} from 'react-icons/ri'
 
 import { Data } from 'plotly.js'
 import { useState, useMemo, useEffect } from 'react'
@@ -151,13 +161,13 @@ const Main = () => {
                     }`}
                     title={op}
                   >
-                    <div className="w-4 h-4 mx-auto">
-                      {op === 'Convolution' && <div className="w-full h-full bg-current rounded-sm" />}
-                      {op === 'Sampling' && <div className="w-full h-full border-2 border-current rounded-full" />}
-                      {op === 'Low-pass' && <div className="w-full h-full bg-current rounded-t-full" />}
-                      {op === 'High-pass' && <div className="w-full h-full bg-current rounded-b-full" />}
-                      {op === 'Smoothing' && <div className="w-full h-full bg-current rounded" />}
-                      {op === 'Differentiation' && <div className="w-full h-full bg-current transform rotate-45" />}
+                    <div className="w-5 h-5 mx-auto flex items-center justify-center">
+                      {op === 'Convolution' && <RiPulseLine className="w-full h-full" />}
+                      {op === 'Sampling' && <RiBarChartBoxLine className="w-full h-full" />}
+                      {op === 'Low-pass' && <RiFilter3Line className="w-full h-full" />}
+                      {op === 'High-pass' && <RiFilter2Line className="w-full h-full" />}
+                      {op === 'Smoothing' && <RiSoundModuleLine className="w-full h-full" />}
+                      {op === 'Differentiation' && <RiLineChartLine className="w-full h-full" />}
                     </div>
                   </button>
                 ))}
@@ -167,7 +177,7 @@ const Main = () => {
 
           {/* Sidebar Footer */}
           <div className="p-4 border-t border-gray-200">
-            {isSidebarOpen && (
+            {isSidebarOpen ? (
               <div className="space-y-2">
                 <button
                   onClick={() => setIsParamsOpen(!isParamsOpen)}
@@ -180,6 +190,23 @@ const Main = () => {
                   className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                 >
                   🗑️ Clear Operation
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <button
+                  onClick={() => setIsParamsOpen(!isParamsOpen)}
+                  className="w-full p-3 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                  title="Parameters"
+                >
+                  <RiSettings3Line className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setOperation(null)}
+                  className="w-full p-3 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                  title="Clear Operation"
+                >
+                  <RiDeleteBin6Line className="w-5 h-5" />
                 </button>
               </div>
             )}
