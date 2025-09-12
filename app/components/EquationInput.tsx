@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { evaluate } from 'mathjs'
 import { Data } from 'plotly.js'
 import { PartialLayout } from '../types'
@@ -19,9 +19,9 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
   // Map base signals to their mathematical expressions and appropriate ranges
   const signalEquations: Record<string, string> = {
     'Step': 'x >= 0 ? 1 : 0',
-    'Impulse': 'abs(x) < 0.01 ? 1 : 0', 
+    'Impulse': 'abs(x) < 0.01 ? 1 : 0',
     'Sinusoidal': 'sin(x)',
-    'Cosine': 'cos(x)', 
+    'Cosine': 'cos(x)',
     'Gaussian': 'exp(-x^2/2)',
     'Exponential-Decay': 'exp(-0.5*x)',
     'Exponential-Growth': 'exp(0.5*x)',
@@ -45,7 +45,7 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
   const [variables, setVariables] = useState({
     x: '0:0.01:6.28',  // 0 to 2π for most signals
     h1: '1',           // coefficient parameter
-    h2: '0.5',         // offset parameter  
+    h2: '0.5',         // offset parameter
     t: '0:0.01:6.28'   // alternative time variable
   })
   const [error, setError] = useState('')
@@ -122,7 +122,7 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
         y: shiftedY,
         mode: 'lines',
         type: 'scatter',
-        name: `Custom: ${equation} (transformed)`,
+        name: `Custom Equation`,
         line: { color: '#8b5cf6', width: 3 }
       }]
 
@@ -139,7 +139,7 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
           title: { text: 'y' },
           zeroline: true,
         },
-        showlegend: true
+        showlegend: false
       }
 
       onEquationChange(plotData, layout)
@@ -162,6 +162,14 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
     }
   }, [baseSignal, isVisible])
 
+  // Memoize signal detection for performance
+  const detectedSignal = useMemo(() => {
+    const matchingSignal = Object.entries(signalEquations).find(
+      ([, eqn]) => eqn === equation
+    )
+    return matchingSignal ? matchingSignal[0] : null
+  }, [equation])
+
   // Re-evaluate when header parameters change
   useEffect(() => {
     if (isVisible && equation) {
@@ -176,9 +184,9 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-gray-900">Equation Input</h3>
         <div className="flex gap-2">
-          {signalEquations[baseSignal] === equation && (
+          {detectedSignal && (
             <span className="text-xs text-blue-700 bg-blue-50 px-2 py-1 rounded font-medium">
-              {baseSignal} Signal
+              {detectedSignal} Signal
             </span>
           )}
           {(shiftAmount.x !== 0 || shiftAmount.y !== 0 || scaling !== 1) && (
@@ -214,10 +222,10 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
             const description = {
               'x': isRange ? 'Main variable range' : 'X value',
               'h1': 'Coefficient parameter',
-              'h2': 'Offset parameter', 
+              'h2': 'Offset parameter',
               't': isRange ? 'Time variable range' : 'Time value'
             }[varName] || 'Parameter'
-            
+
             return (
               <div key={varName}>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
