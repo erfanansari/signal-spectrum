@@ -355,7 +355,7 @@ const Main = () => {
           <div className="flex-1 p-6">
             <div className="h-full flex flex-col gap-4">
               {/* Equation Input Panel - Show when Custom-Equation is selected */}
-              <EquationInput 
+              <EquationInput
                 onEquationChange={(eqData, eqLayout) => {
                   setCustomEquationData({ data: eqData, layout: eqLayout })
                 }}
@@ -364,7 +364,7 @@ const Main = () => {
                 scaling={scaling}
                 baseSignal={baseSignal}
               />
-              
+
               {/* Chart Area */}
               <div className={`bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 ring-1 ring-gray-900/5 ${operation === 'Custom-Equation' ? 'flex-1' : 'h-full'}`}>
                 <DynamicPlot
@@ -374,11 +374,27 @@ const Main = () => {
                     autosize: true,
                     margin: { l: 50, r: 50, t: 50, b: 50 },
                     height: undefined,
+                    dragmode: 'pan',
+                    xaxis: {
+                      ...layout.xaxis,
+                      fixedrange: false,
+                    },
+                    yaxis: {
+                      ...layout.yaxis,
+                      fixedrange: false,
+                    },
                   }}
                   config={{
                     responsive: true,
                     displayModeBar: true,
-                    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
+                    modeBarButtonsToRemove: [
+                      'select2d',
+                      'lasso2d', 
+                      'autoScale2d',
+                      'resetScale2d'
+                    ],
+                    displaylogo: false,
+                    doubleClick: 'reset'
                   }}
                   style={{ width: '100%', height: '100%' }}
                   useResizeHandler={true}
