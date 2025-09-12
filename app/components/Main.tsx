@@ -223,7 +223,7 @@ const Main = () => {
         {/* Main Content Area */}
         <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
           isParamsOpen ? 'mr-80' : ''
-        }`}>
+        } overflow-hidden`}>
           {/* Header - Minimal Vercel-style */}
           <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-gray-200/60 shadow-lg shadow-gray-900/5">
             <div className="px-6 py-4">
@@ -366,7 +366,7 @@ const Main = () => {
               />
 
               {/* Chart Area */}
-              <div className={`bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 ring-1 ring-gray-900/5 ${operation === 'Custom-Equation' ? 'flex-1 min-h-96' : 'h-full'}`}>
+              <div className={`bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 ring-1 ring-gray-900/5 ${operation === 'Custom-Equation' ? 'flex-1 min-h-96' : 'h-full'} overflow-hidden p-4`}>
                 <DynamicPlot
                   data={data}
                   layout={{
