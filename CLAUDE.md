@@ -5,20 +5,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 This is a Next.js application for interactive signal processing visualization and education. The app allows users to select base signals and apply various signal processing operations with real-time visualization using Plotly.js.
+The app UI contains 3 main sections:
+1. Signal Selection - Choose from 10 predefined signals (step, impulse, sinusoidal, etc.)
+2. Operation Selection - Choose from operations like convolution, low-pass/high-pass filtering, FFT
+3. Parameter Controls - Adjust parameters like time shift, time scale, cutoff frequency, impulse response
+The results are visualized using Plotly with smooth animations and responsive layout.
+
+
+## Design
+It uses vercel like design with darkish and grayish fade of colors for primary and secondary colors respectively. The design is minimalistic and focuses on usability and clarity.
+Also UX is important and it's considered in the app for better user experience.
+There is no dark mode or light mode toggle, but the design is such that it looks good in both modes.
 
 ## Development Commands
 
-- `npm run dev` or `pnpm dev` - Start development server on http://localhost:3000
-- `npm run build` or `pnpm build` - Build for production
-- `npm start` or `pnpm start` - Start production server
-- `npm run lint` or `pnpm lint` - Run ESLint
+- `pnpm dev` - Start development server on http://localhost:3000
+- `pnpm build` - Build for production
+- `pnpm start` - Start production server
+- `pnpm lint` - Run ESLint
+- `pnpm type-check` - Run TypeScript type checking without emitting files
 
 ## Architecture
 
 ### Core Components
 - **Main.tsx** (`app/components/Main.tsx`) - Primary application component containing:
   - Signal selection UI
-  - Operation selection UI  
+  - Operation selection UI
   - Interactive parameter controls (shift, scale, cutoff frequency, impulse response)
   - Plotly visualization with dynamic loading
 
@@ -66,3 +78,8 @@ This is a Next.js application for interactive signal processing visualization an
 - Uses `@ts-expect-error` comments for Plotly typing issues - these should be addressed when improving type safety
 - Some operations (FFT/DFT) have placeholder implementations that return zeros
 - Tailwind CSS for styling with custom shadow and layout classes
+
+
+## Todos and Improvements checklist
+
+- [x] Update design and layout.
