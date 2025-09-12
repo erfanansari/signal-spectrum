@@ -10,15 +10,43 @@ interface EquationInputProps {
   isVisible: boolean
   shiftAmount: { x: number, y: number }
   scaling: number
+  baseSignal: string
 }
 
-const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling }: EquationInputProps) => {
+const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, baseSignal }: EquationInputProps) => {
   const [equation, setEquation] = useState('sin(x)')
+
+  // Map base signals to their mathematical expressions and appropriate ranges
+  const signalEquations: Record<string, string> = {
+    'Step': 'x >= 0 ? 1 : 0',
+    'Impulse': 'abs(x) < 0.01 ? 1 : 0', 
+    'Sinusoidal': 'sin(x)',
+    'Cosine': 'cos(x)', 
+    'Gaussian': 'exp(-x^2/2)',
+    'Exponential-Decay': 'exp(-0.5*x)',
+    'Exponential-Growth': 'exp(0.5*x)',
+    'Triangle-Wave': 'abs((x % 2) - 1)',
+    'Rectangular': '(x % 2) < 1 ? 1 : 0',
+    'Sinc': 'x == 0 ? 1 : sin(pi*x)/(pi*x)'
+  }
+
+  const signalRanges: Record<string, string> = {
+    'Step': '-2:0.1:2',           // -2 to 2 to show step transition
+    'Impulse': '-1:0.01:1',       // -1 to 1 to show impulse clearly
+    'Sinusoidal': '0:0.01:6.28',  // 0 to 2π for full cycle
+    'Cosine': '0:0.01:6.28',      // 0 to 2π for full cycle
+    'Gaussian': '-5:0.1:5',       // -5 to 5 to show bell curve
+    'Exponential-Decay': '0:0.1:10', // 0 to 10 to show decay
+    'Exponential-Growth': '0:0.1:3',  // 0 to 3 (limited to prevent overflow)
+    'Triangle-Wave': '0:0.01:10', // 0 to 10 to show multiple cycles
+    'Rectangular': '0:0.01:10',   // 0 to 10 to show multiple pulses
+    'Sinc': '-10:0.1:10'          // -10 to 10 to show sinc function
+  }
   const [variables, setVariables] = useState({
-    x: '0:0.1:10',  // range notation: start:step:end
-    h1: '1',
-    h2: '0.5',
-    t: '0:0.1:5'
+    x: '0:0.01:6.28',  // 0 to 2π for most signals
+    h1: '1',           // coefficient parameter
+    h2: '0.5',         // offset parameter  
+    t: '0:0.01:6.28'   // alternative time variable
   })
   const [error, setError] = useState('')
 
@@ -120,6 +148,20 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling }: Eq
     }
   }
 
+  // Update equation and range when base signal changes
+  useEffect(() => {
+    if (isVisible && baseSignal && signalEquations[baseSignal]) {
+      setEquation(signalEquations[baseSignal])
+      // Update x range to match the signal's natural domain
+      if (signalRanges[baseSignal]) {
+        setVariables(prev => ({
+          ...prev,
+          x: signalRanges[baseSignal]
+        }))
+      }
+    }
+  }, [baseSignal, isVisible])
+
   // Re-evaluate when header parameters change
   useEffect(() => {
     if (isVisible && equation) {
@@ -133,11 +175,18 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling }: Eq
     <div className="bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl p-4 shadow-xl shadow-gray-900/10 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-gray-900">Equation Input</h3>
-        {(shiftAmount.x !== 0 || shiftAmount.y !== 0 || scaling !== 1) && (
-          <span className="text-xs text-green-700 bg-green-50 px-2 py-1 rounded font-medium">
-            Header transforms applied
-          </span>
-        )}
+        <div className="flex gap-2">
+          {signalEquations[baseSignal] === equation && (
+            <span className="text-xs text-blue-700 bg-blue-50 px-2 py-1 rounded font-medium">
+              {baseSignal} Signal
+            </span>
+          )}
+          {(shiftAmount.x !== 0 || shiftAmount.y !== 0 || scaling !== 1) && (
+            <span className="text-xs text-green-700 bg-green-50 px-2 py-1 rounded font-medium">
+              Header transforms applied
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Equation Input */}
@@ -155,21 +204,39 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling }: Eq
       </div>
 
       {/* Variable Controls */}
-      <div className="grid grid-cols-2 gap-3">
-        {Object.entries(variables).map(([varName, value]) => (
-          <div key={varName}>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              {varName} {value.includes(':') ? '(range: start:step:end)' : '(value)'}
-            </label>
-            <input
-              type="text"
-              value={value}
-              onChange={(e) => setVariables(prev => ({ ...prev, [varName]: e.target.value }))}
-              className="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 font-mono"
-              placeholder={value.includes(':') ? '0:0.1:10' : '1'}
-            />
-          </div>
-        ))}
+      <div>
+        <label className="block text-sm font-semibold text-gray-700 mb-2">
+          Variables
+        </label>
+        <div className="grid grid-cols-2 gap-3 mb-2">
+          {Object.entries(variables).map(([varName, value]) => {
+            const isRange = value.includes(':')
+            const description = {
+              'x': isRange ? 'Main variable range' : 'X value',
+              'h1': 'Coefficient parameter',
+              'h2': 'Offset parameter', 
+              't': isRange ? 'Time variable range' : 'Time value'
+            }[varName] || 'Parameter'
+            
+            return (
+              <div key={varName}>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  {varName} <span className="text-gray-500 font-normal">({description})</span>
+                </label>
+                <input
+                  type="text"
+                  value={value}
+                  onChange={(e) => setVariables(prev => ({ ...prev, [varName]: e.target.value }))}
+                  className="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 font-mono"
+                  placeholder={isRange ? '0:0.1:10' : '1'}
+                />
+              </div>
+            )
+          })}
+        </div>
+        <p className="text-xs text-gray-500">
+          📊 Range format: start:step:end (e.g., 0:0.1:6.28 for 0 to 2π)
+        </p>
       </div>
 
       {/* Plot Button */}
@@ -190,7 +257,7 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling }: Eq
       {/* Quick Examples */}
       <div className="border-t border-gray-200 pt-3">
         <p className="text-xs font-semibold text-gray-600 mb-2">Quick Examples:</p>
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid grid-cols-2 gap-1 mb-2">
           {[
             'sin(x)',
             'x*h1 + h2',
@@ -206,6 +273,9 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling }: Eq
             </button>
           ))}
         </div>
+        <p className="text-xs text-gray-500 italic">
+          💡 Tip: Select different base signals above to auto-fill their equations
+        </p>
       </div>
     </div>
   )

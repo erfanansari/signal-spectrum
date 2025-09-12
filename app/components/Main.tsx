@@ -362,6 +362,7 @@ const Main = () => {
                 isVisible={operation === 'Custom-Equation'}
                 shiftAmount={shiftAmount}
                 scaling={scaling}
+                baseSignal={baseSignal}
               />
               
               {/* Chart Area */}
