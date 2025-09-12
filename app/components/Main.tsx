@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { 
+import {
   RiSoundModuleLine,
   RiBarChartBoxLine,
   RiFilter3Line,
@@ -196,17 +196,17 @@ const Main = () => {
               <div className="space-y-2">
                 <button
                   onClick={() => setIsParamsOpen(!isParamsOpen)}
-                  className="w-full p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center min-h-[4rem]"
+                  className="w-full p-1 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
                   title="Parameters"
                 >
-                  <RiSettings3Line className="w-11 h-11 text-gray-700" />
+                  <RiSettings3Line className="w-10 h-10 text-gray-700" />
                 </button>
                 <button
                   onClick={() => setOperation(null)}
-                  className="w-full p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center min-h-[4rem]"
+                  className="w-full p-1 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
                   title="Clear Operation"
                 >
-                  <RiDeleteBin6Line className="w-11 h-11 text-gray-700" />
+                  <RiDeleteBin6Line className="w-10 h-10 text-gray-700" />
                 </button>
               </div>
             )}
@@ -224,7 +224,7 @@ const Main = () => {
               {/* Title row */}
               <div className="flex items-center space-x-6 mb-3">
                 <h1 className="text-lg font-semibold text-gray-900">Signal Spectrum</h1>
-                
+
                 {/* Status Badges */}
                 <div className="flex items-center space-x-4">
                   {/* Active Signal Badge */}
@@ -232,7 +232,7 @@ const Main = () => {
                     <div className="w-1.5 h-1.5 bg-white rounded-full mr-2" />
                     {signalLabels[Object.keys(signals).indexOf(baseSignal)]}
                   </span>
-                  
+
                   {/* Active Operation Badge */}
                   {operation && (
                     <span className="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-gray-800 text-white shadow-md">
