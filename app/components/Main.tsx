@@ -79,14 +79,14 @@ const Main = () => {
   const [customEquationData, setCustomEquationData] = useState<{ data: Data[], layout: PartialLayout } | null>(null)
   const [isDarkMode, setIsDarkMode] = useState(false)
 
-  // Force Plotly to resize when sidebar or parameters panel opens/closes
+  // Force Plotly to resize when sidebar, parameters panel, or custom equation data changes
   useEffect(() => {
     const timer = setTimeout(() => {
       window.dispatchEvent(new Event('resize'))
     }, 100) // Reduced delay for smoother experience
 
     return () => clearTimeout(timer)
-  }, [isParamsOpen, isSidebarOpen])
+  }, [isParamsOpen, isSidebarOpen, customEquationData])
 
   const { data, layout } = useMemo(() => {
     // Handle custom equation mode
@@ -465,12 +465,13 @@ const Main = () => {
               />
 
               {/* Chart Area */}
-              <div className={`backdrop-blur-sm rounded-xl shadow-2xl ring-1 transition-colors duration-300 ${operation === 'Custom-Equation' ? 'flex-1 min-h-96' : 'h-full'} overflow-hidden p-4 ${
+              <div className={`backdrop-blur-sm rounded-xl shadow-2xl ring-1 transition-colors duration-300 ${operation === 'Custom-Equation' ? 'flex-1 min-h-[500px]' : 'h-full'} overflow-hidden p-4 ${
                 isDarkMode
                   ? 'bg-gray-800/95 border border-gray-700/60 shadow-gray-900/20 ring-gray-700/20'
                   : 'bg-white/95 border border-gray-200/60 shadow-gray-900/10 ring-gray-900/5'
               }`}>
                 <DynamicPlot
+                  key={operation === 'Custom-Equation' ? JSON.stringify(customEquationData?.data) : operation}
                   data={data}
                   layout={{
                     ...layout,
