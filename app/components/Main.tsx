@@ -196,17 +196,17 @@ const Main = () => {
               <div className="space-y-2">
                 <button
                   onClick={() => setIsParamsOpen(!isParamsOpen)}
-                  className="w-full p-3 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                  className="w-full p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center min-h-[4rem]"
                   title="Parameters"
                 >
-                  <RiSettings3Line className="w-5 h-5" />
+                  <RiSettings3Line className="w-11 h-11 text-gray-700" />
                 </button>
                 <button
                   onClick={() => setOperation(null)}
-                  className="w-full p-3 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                  className="w-full p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center min-h-[4rem]"
                   title="Clear Operation"
                 >
-                  <RiDeleteBin6Line className="w-5 h-5" />
+                  <RiDeleteBin6Line className="w-11 h-11 text-gray-700" />
                 </button>
               </div>
             )}
