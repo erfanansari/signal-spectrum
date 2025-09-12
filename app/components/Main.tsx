@@ -110,7 +110,7 @@ const Main = () => {
         {/* Sidebar Navigation */}
         <div className={`${isSidebarOpen ? 'w-64' : 'w-16'} bg-white/95 backdrop-blur-sm border-r border-gray-200/60 transition-all duration-300 ease-in-out flex flex-col shadow-xl flex-shrink-0`}>
           {/* Sidebar Header */}
-          <div className="p-4 border-b border-gray-200">
+          <div className={`p-4 border-b border-gray-200 ${isSidebarOpen ? '' :'flex items-center justify-center'}`}>
             <div className="flex items-center justify-between">
               {isSidebarOpen && (
                 <h2 className="ml-2.5 text-lg font-bold text-gray-900">Operations</h2>
@@ -389,7 +389,7 @@ const Main = () => {
                     displayModeBar: true,
                     modeBarButtonsToRemove: [
                       'select2d',
-                      'lasso2d', 
+                      'lasso2d',
                       'autoScale2d',
                       'resetScale2d'
                     ],
