@@ -99,10 +99,10 @@ const Main = () => {
   }, [baseSignal, shiftAmount, scaling, operation, cutoffFrequency, impulseResponse, samplingRate])
 
   return (
-    <div className="min-h-screen bg-gray-50 overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100 overflow-hidden">
       <div className="flex h-screen">
         {/* Sidebar Navigation */}
-        <div className={`${isSidebarOpen ? 'w-64' : 'w-16'} bg-white border-r border-gray-200 transition-all duration-300 ease-in-out flex flex-col shadow-sm flex-shrink-0`}>
+        <div className={`${isSidebarOpen ? 'w-64' : 'w-16'} bg-white/95 backdrop-blur-sm border-r border-gray-200/60 transition-all duration-300 ease-in-out flex flex-col shadow-xl flex-shrink-0`}>
           {/* Sidebar Header */}
           <div className="p-4 border-b border-gray-200">
             <div className="flex items-center justify-between">
@@ -130,8 +130,8 @@ const Main = () => {
                     onClick={() => setOperation(op)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                       operation === op
-                        ? 'bg-gray-900 text-white shadow-md'
-                        : 'text-gray-700 hover:bg-gray-100 hover:shadow-sm'
+                        ? 'bg-gray-900 text-white shadow-lg shadow-gray-900/25 ring-1 ring-gray-900'
+                        : 'text-gray-700 hover:bg-gray-100 hover:shadow-md hover:shadow-gray-900/5 hover:ring-1 hover:ring-gray-200'
                     }`}
                   >
                     {op}
@@ -192,7 +192,7 @@ const Main = () => {
           isParamsOpen ? 'mr-80' : ''
         }`}>
           {/* Header - Minimal Vercel-style */}
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-200">
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-gray-200/60 shadow-lg shadow-gray-900/5">
             <div className="px-6 py-4">
               {/* Title row */}
               <div className="flex items-center space-x-4 mb-3">
@@ -307,8 +307,8 @@ const Main = () => {
           </header>
 
           {/* Main Chart Area */}
-          <div className="flex-1 p-4">
-            <div className="bg-white border border-gray-200 rounded-lg shadow-sm h-full">
+          <div className="flex-1 p-6">
+            <div className="bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 h-full ring-1 ring-gray-900/5">
               <DynamicPlot
                 data={data}
                 layout={{
@@ -330,7 +330,7 @@ const Main = () => {
         </div>
 
         {/* Collapsible Parameters Panel - Fixed Positioning */}
-        <div className={`fixed top-0 right-0 h-full w-80 bg-white border-l border-gray-200 flex flex-col shadow-lg z-40 transform transition-transform duration-300 ease-in-out ${
+        <div className={`fixed top-0 right-0 h-full w-80 bg-white/95 backdrop-blur-xl border-l border-gray-200/60 flex flex-col shadow-2xl shadow-gray-900/20 z-40 transform transition-transform duration-300 ease-in-out ring-1 ring-gray-900/5 ${
           isParamsOpen ? 'translate-x-0' : 'translate-x-full'
         }`}>
           <div className="p-4 border-b border-gray-200">
