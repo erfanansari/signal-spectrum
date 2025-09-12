@@ -138,12 +138,20 @@ const Main = () => {
                   <button
                     key={op}
                     onClick={() => setOperation(op)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center ${
                       operation === op
                         ? 'bg-gray-900 text-white shadow-lg shadow-gray-900/25 ring-1 ring-gray-900'
                         : 'text-gray-700 hover:bg-gray-100 hover:shadow-md hover:shadow-gray-900/5 hover:ring-1 hover:ring-gray-200'
                     }`}
                   >
+                    <div className="w-4 h-4 mr-2 flex items-center justify-center">
+                      {op === 'Convolution' && <RiPulseLine className="w-full h-full" />}
+                      {op === 'Sampling' && <RiBarChartBoxLine className="w-full h-full" />}
+                      {op === 'Low-pass' && <RiFilter3Line className="w-full h-full" />}
+                      {op === 'High-pass' && <RiFilter2Line className="w-full h-full" />}
+                      {op === 'Smoothing' && <RiSoundModuleLine className="w-full h-full" />}
+                      {op === 'Differentiation' && <RiLineChartLine className="w-full h-full" />}
+                    </div>
                     {op}
                   </button>
                 ))}
@@ -181,32 +189,38 @@ const Main = () => {
               <div className="space-y-2">
                 <button
                   onClick={() => setIsParamsOpen(!isParamsOpen)}
-                  className="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                  className="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors flex items-center"
                 >
-                  ⚙️ Parameters
+                  <RiSettings3Line className="w-4 h-4 mr-2" />
+                  Parameters
                 </button>
                 <button
                   onClick={() => setOperation(null)}
-                  className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors flex items-center"
                 >
-                  🗑️ Clear Operation
+                  <RiDeleteBin6Line className="w-4 h-4 mr-2" />
+                  Clear Operation
                 </button>
               </div>
             ) : (
               <div className="space-y-2">
                 <button
                   onClick={() => setIsParamsOpen(!isParamsOpen)}
-                  className="w-full p-1 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                  className="w-full p-1.25 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
                   title="Parameters"
                 >
-                  <RiSettings3Line className="w-10 h-10 text-gray-700" />
+                  <div className="w-8 h-8 mx-auto flex items-center justify-center">
+                    <RiSettings3Line className="w-full h-full text-gray-700" />
+                  </div>
                 </button>
                 <button
                   onClick={() => setOperation(null)}
-                  className="w-full p-1 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                  className="w-full p-1.25 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
                   title="Clear Operation"
                 >
-                  <RiDeleteBin6Line className="w-10 h-10 text-gray-700" />
+                  <div className="w-8 h-8 mx-auto flex items-center justify-center">
+                    <RiDeleteBin6Line className="w-full h-full text-gray-700" />
+                  </div>
                 </button>
               </div>
             )}
