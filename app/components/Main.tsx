@@ -2,14 +2,12 @@
 
 import dynamic from 'next/dynamic'
 import {
-  RiSoundModuleLine,
-  RiBarChartBoxLine,
   RiFilter3Line,
   RiFilter2Line,
-  RiLineChartLine,
   RiPulseLine,
   RiSettings3Line,
-  RiDeleteBin6Line
+  RiDeleteBin6Line,
+  RiFunctionLine
 } from 'react-icons/ri'
 
 import { Data } from 'plotly.js'
@@ -20,12 +18,10 @@ import {
   convolution,
   highPass,
   lowPass,
-  sampling,
-  smoothing,
-  differentiation,
   timeScale,
   timeShift,
 } from '../utils/operations'
+import EquationInput from './EquationInput'
 
 const DynamicPlot = dynamic(() => import('react-plotly.js'), {
   loading: () => (
@@ -43,7 +39,6 @@ const applyOperation = (
   config: {
     cutoffFrequency?: number
     impulseResponse?: number[]
-    samplingRate?: number
   },
 ): Result => {
   switch (operation) {
@@ -51,18 +46,15 @@ const applyOperation = (
       return convolution(
         data,
         layout,
-        config.impulseResponse ?? [1, 1, 1, 1, 1],
+        config.impulseResponse ?? [1, 0.5, 0.25],
       )
     case 'Low-pass':
       return { layout, data: lowPass(data, config.cutoffFrequency) }
     case 'High-pass':
       return { layout, data: highPass(data, config.cutoffFrequency) }
-    case 'Sampling':
-      return sampling(data, layout, 2)
-    case 'Smoothing':
-      return { layout, data: smoothing(data, config.cutoffFrequency) }
-    case 'Differentiation':
-      return { layout, data: differentiation(data) }
+    case 'Custom-Equation':
+      // Custom equation data is handled separately in the main data logic
+      return { data, layout }
     default:
       return { data, layout }
   }
@@ -76,11 +68,11 @@ const Main = () => {
   const [scaling, setScaling] = useState(1)
   const [cutoffFrequency, setCutoffFrequency] = useState(0.5)
   const [impulseResponse, setImpulseResponse] = useState([1, 0.5, 0.25])
-  const [samplingRate, setSamplingRate] = useState(2)
   const [baseSignal, setBaseSignal] = useState<BaseSignal>('Sinusoidal')
   const [operation, setOperation] = useState<Operation | null>(null)
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [isParamsOpen, setIsParamsOpen] = useState(false)
+  const [customEquationData, setCustomEquationData] = useState<{ data: Data[], layout: PartialLayout } | null>(null)
 
   // Force Plotly to resize when sidebar or parameters panel opens/closes
   useEffect(() => {
@@ -92,21 +84,25 @@ const Main = () => {
   }, [isParamsOpen, isSidebarOpen])
 
   const { data, layout } = useMemo(() => {
+    // Handle custom equation mode
+    if (operation === 'Custom-Equation' && customEquationData) {
+      return customEquationData
+    }
+
     const baseData = signals[baseSignal]
     const shiftedData = timeShift(baseData.data, shiftAmount)
     const scaledData = timeScale(shiftedData, scaling)
 
-    if (operation) {
+    if (operation && operation !== 'Custom-Equation') {
       const processedData = applyOperation(operation, scaledData, baseData.layout, {
         cutoffFrequency,
         impulseResponse,
-        samplingRate,
       })
       return processedData
     }
 
     return { data: scaledData, layout: baseData.layout }
-  }, [baseSignal, shiftAmount, scaling, operation, cutoffFrequency, impulseResponse, samplingRate])
+  }, [baseSignal, shiftAmount, scaling, operation, cutoffFrequency, impulseResponse, customEquationData])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100 overflow-hidden">
@@ -146,11 +142,9 @@ const Main = () => {
                   >
                     <div className="w-4 h-4 mr-2 flex items-center justify-center">
                       {op === 'Convolution' && <RiPulseLine className="w-full h-full" />}
-                      {op === 'Sampling' && <RiBarChartBoxLine className="w-full h-full" />}
                       {op === 'Low-pass' && <RiFilter3Line className="w-full h-full" />}
                       {op === 'High-pass' && <RiFilter2Line className="w-full h-full" />}
-                      {op === 'Smoothing' && <RiSoundModuleLine className="w-full h-full" />}
-                      {op === 'Differentiation' && <RiLineChartLine className="w-full h-full" />}
+                      {op === 'Custom-Equation' && <RiFunctionLine className="w-full h-full" />}
                     </div>
                     {op}
                   </button>
@@ -171,11 +165,9 @@ const Main = () => {
                   >
                     <div className="w-5 h-5 mx-auto flex items-center justify-center">
                       {op === 'Convolution' && <RiPulseLine className="w-full h-full" />}
-                      {op === 'Sampling' && <RiBarChartBoxLine className="w-full h-full" />}
                       {op === 'Low-pass' && <RiFilter3Line className="w-full h-full" />}
                       {op === 'High-pass' && <RiFilter2Line className="w-full h-full" />}
-                      {op === 'Smoothing' && <RiSoundModuleLine className="w-full h-full" />}
-                      {op === 'Differentiation' && <RiLineChartLine className="w-full h-full" />}
+                      {op === 'Custom-Equation' && <RiFunctionLine className="w-full h-full" />}
                     </div>
                   </button>
                 ))}
@@ -361,23 +353,34 @@ const Main = () => {
 
           {/* Main Chart Area */}
           <div className="flex-1 p-6">
-            <div className="bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 h-full ring-1 ring-gray-900/5">
-              <DynamicPlot
-                data={data}
-                layout={{
-                  ...layout,
-                  autosize: true,
-                  margin: { l: 50, r: 50, t: 50, b: 50 },
-                  height: undefined,
+            <div className="h-full flex flex-col gap-4">
+              {/* Equation Input Panel - Show when Custom-Equation is selected */}
+              <EquationInput 
+                onEquationChange={(eqData, eqLayout) => {
+                  setCustomEquationData({ data: eqData, layout: eqLayout })
                 }}
-                config={{
-                  responsive: true,
-                  displayModeBar: true,
-                  modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
-                }}
-                style={{ width: '100%', height: '100%' }}
-                useResizeHandler={true}
+                isVisible={operation === 'Custom-Equation'}
               />
+              
+              {/* Chart Area */}
+              <div className={`bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 ring-1 ring-gray-900/5 ${operation === 'Custom-Equation' ? 'flex-1' : 'h-full'}`}>
+                <DynamicPlot
+                  data={data}
+                  layout={{
+                    ...layout,
+                    autosize: true,
+                    margin: { l: 50, r: 50, t: 50, b: 50 },
+                    height: undefined,
+                  }}
+                  config={{
+                    responsive: true,
+                    displayModeBar: true,
+                    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
+                  }}
+                  style={{ width: '100%', height: '100%' }}
+                  useResizeHandler={true}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -448,60 +451,39 @@ const Main = () => {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50"
                   placeholder="1,0.5,0.25"
                 />
-                <div className="grid grid-cols-3 gap-1">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     disabled={operation !== 'Convolution'}
                     onClick={() => setImpulseResponse([1, 0.5, 0.25])}
                     className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50 hover:bg-gray-200 transition-colors"
                   >
-                    Exponential
+                    Exponential Decay
                   </button>
                   <button
                     disabled={operation !== 'Convolution'}
-                    onClick={() => setImpulseResponse([1, 1, 1, 1])}
+                    onClick={() => setImpulseResponse([0.25, 0.25, 0.25, 0.25])}
                     className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50 hover:bg-gray-200 transition-colors"
                   >
-                    Moving Avg
+                    Moving Average
                   </button>
                   <button
                     disabled={operation !== 'Convolution'}
-                    onClick={() => setImpulseResponse([1, 0, -1])}
+                    onClick={() => setImpulseResponse([1, -1])}
                     className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50 hover:bg-gray-200 transition-colors"
                   >
-                    Edge Detect
+                    Difference
+                  </button>
+                  <button
+                    disabled={operation !== 'Convolution'}
+                    onClick={() => setImpulseResponse([1])}
+                    className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50 hover:bg-gray-200 transition-colors"
+                  >
+                    Unity (δ[n])
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Sampling Rate */}
-            <div className={operation === 'Sampling' ? '' : 'opacity-50'}>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Sampling Rate
-                {operation !== 'Sampling' && (
-                  <span className="text-xs text-gray-500 ml-2 font-normal">
-                    (Enable sampling)
-                  </span>
-                )}
-              </label>
-              <div className="space-y-2">
-                <input
-                  disabled={operation !== 'Sampling'}
-                  type="range"
-                  min="1"
-                  max="10"
-                  step="1"
-                  value={samplingRate}
-                  onChange={(e) => setSamplingRate(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer disabled:opacity-50"
-                />
-                <div className="flex justify-between text-xs text-gray-500">
-                  <span>1</span>
-                  <span className="font-mono font-semibold text-gray-700">{samplingRate}</span>
-                  <span>10</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>

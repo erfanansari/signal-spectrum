@@ -14,11 +14,9 @@ export type BaseSignal =
 
 export type Operation =
   | 'Convolution'
-  | 'Sampling'
   | 'Low-pass'
   | 'High-pass'
-  | 'Smoothing'
-  | 'Differentiation'
+  | 'Custom-Equation'
 
 export type Domain = 'time' | 'frequency'
 

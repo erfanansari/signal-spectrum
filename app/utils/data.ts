@@ -322,9 +322,7 @@ export const signalLabels: BaseSignal[] = [
 
 export const operationLabels: Operation[] = [
   'Convolution',
-  'Sampling',
   'Low-pass',
   'High-pass',
-  'Smoothing',
-  'Differentiation',
+  'Custom-Equation',
 ]

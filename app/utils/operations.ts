@@ -94,59 +94,55 @@ export const convolution = (
   layout: PartialLayout,
   impulseResponse: number[],
 ): Result => {
-  // Validate impulse response
+  // Use educational impulse response if none provided
   const validImpulseResponse = impulseResponse.length > 0 ? impulseResponse : [1, 0.5, 0.25]
 
-  // Perform convolution on each 'y' data series of the base signal
-  const convolvedData = data.map((datum) => {
-    // Ensure 'y' exists and is an array of numbers
+  // Create both original and convolved signals for educational comparison
+  const educationalData: Data[] = []
+
+  data.forEach((datum) => {
     if ('y' in datum && Array.isArray(datum.y)) {
       const signalData = datum.y as number[]
-
-      // Limit signal length for performance
-      const maxLength = 1000
-      const truncatedSignal = signalData.length > maxLength
-        ? signalData.slice(0, maxLength)
-        : signalData
-
-      // Cast to number array - our signal data is guaranteed to be numbers
-      const convolvedY = convolveSignals(truncatedSignal, validImpulseResponse)
-
-      // Adjust x-axis to match the new length
       const originalX = datum.x as number[]
-      const truncatedX = originalX.length > maxLength
-        ? originalX.slice(0, maxLength)
-        : originalX
 
-      const newX = Array.from({ length: convolvedY.length }, (_, i) => {
-        if (i < truncatedX.length) {
-          return truncatedX[i]
-        } else {
-          // Extend the x-axis linearly
-          const lastValue = truncatedX[truncatedX.length - 1]
-          const step = truncatedX.length > 1 ? truncatedX[1] - truncatedX[0] : 1
-          return lastValue + (i - truncatedX.length + 1) * step
-        }
-      })
+      // Keep original signal for comparison
+      educationalData.push({
+        ...datum,
+        name: `Original: ${datum.name}`,
+        line: { color: '#6b7280', dash: 'dash' },
+        opacity: 0.7
+      } as Data)
 
-      return {
+      // Perform convolution
+      const convolvedY = convolveSignals(signalData, validImpulseResponse)
+
+      // Create extended x-axis for convolved signal
+      const step = originalX.length > 1 ? originalX[1] - originalX[0] : 1
+      const newX = Array.from({ length: convolvedY.length }, (_, i) => 
+        originalX[0] + i * step
+      )
+
+      // Add convolved signal
+      educationalData.push({
         ...datum,
         x: newX,
         y: convolvedY,
-        name: `${datum.name} (Convolved)`,
-        line: { color: '#ef4444' }
-      } as Data
+        name: `Convolved: ${datum.name} * h[n]`,
+        line: { color: '#ef4444', width: 3 }
+      } as Data)
     }
-    return datum
   })
 
-  // Update layout to reflect the convolution operation
+  // Educational layout with clear labels
   const updatedLayout = {
     ...layout,
-    title: { text: `${typeof layout.title === 'object' ? layout.title.text : layout.title} (Convolved)` },
+    title: { 
+      text: `Convolution: Input Signal * Impulse Response [${validImpulseResponse.join(', ')}]`,
+      font: { size: 16 }
+    },
     xaxis: {
       ...layout.xaxis,
-      title: { text: 'Discrete Time (Sample Number)' },
+      title: { text: 'Time (n)' },
       zeroline: true,
     },
     yaxis: {
@@ -154,10 +150,17 @@ export const convolution = (
       title: { text: 'Amplitude' },
       zeroline: true,
     },
-    margin: layout.margin,
+    showlegend: true,
+    legend: {
+      x: 0.02,
+      y: 0.98,
+      bgcolor: 'rgba(255,255,255,0.8)',
+      bordercolor: '#ddd',
+      borderwidth: 1
+    }
   }
 
-  return { data: convolvedData, layout: updatedLayout }
+  return { data: educationalData, layout: updatedLayout }
 }
 
 export const timeShift = (
