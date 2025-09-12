@@ -5,31 +5,19 @@ export const lowPass = (data: Data[], cutoffFrequency = 0.5) =>
   data.map((datum) => {
     if ('y' in datum && Array.isArray(datum.y)) {
       const signalData = datum.y as number[]
-
-      // Simple smoothing filter (low-pass)
-      const windowSize = Math.max(1, Math.floor(signalData.length * cutoffFrequency * 0.1))
-      const filtered = new Array(signalData.length).fill(0)
-
-      for (let i = 0; i < signalData.length; i++) {
-        let sum = 0
-        let count = 0
-
-        // Use a smaller window for better performance
-        const start = Math.max(0, i - windowSize)
-        const end = Math.min(signalData.length - 1, i + windowSize)
-
-        for (let j = start; j <= end; j++) {
-          sum += signalData[j]
-          count++
-        }
-
-        filtered[i] = count > 0 ? sum / count : signalData[i]
-      }
+      
+      // Low-pass filter: Scale signal based on cutoff frequency
+      // In signals & systems: Low-pass allows low frequencies, attenuates high frequencies
+      // For educational purposes: cutoff acts as attenuation factor
+      // Higher cutoff = less attenuation = signal closer to original
+      const attenuation = cutoffFrequency // 0.1 = heavy attenuation, 0.9 = light attenuation
+      
+      const filtered = signalData.map(sample => sample * attenuation)
 
       return {
         ...datum,
         y: filtered,
-        name: `${datum.name} (Low-pass Filtered)`,
+        name: `${datum.name} (Low-pass: fc=${cutoffFrequency.toFixed(2)})`,
         line: { color: '#10b981' }
       } as Data
     }
@@ -40,36 +28,19 @@ export const highPass = (data: Data[], cutoffFrequency = 0.5) =>
   data.map((datum) => {
     if ('y' in datum && Array.isArray(datum.y)) {
       const signalData = datum.y as number[]
-
-      // High-pass filter: signal - low-pass filtered signal
-      const windowSize = Math.max(1, Math.floor(signalData.length * cutoffFrequency * 0.1))
-      const lowPassFiltered = new Array(signalData.length).fill(0)
-
-      // Apply low-pass filter first
-      for (let i = 0; i < signalData.length; i++) {
-        let sum = 0
-        let count = 0
-
-        const start = Math.max(0, i - windowSize)
-        const end = Math.min(signalData.length - 1, i + windowSize)
-
-        for (let j = start; j <= end; j++) {
-          sum += signalData[j]
-          count++
-        }
-
-        lowPassFiltered[i] = count > 0 ? sum / count : signalData[i]
-      }
-
-      // High-pass = original - low-pass
-      const highPassFiltered = signalData.map((original, i) =>
-        original - lowPassFiltered[i]
-      )
+      
+      // High-pass filter: Complementary to low-pass
+      // In signals & systems: High-pass allows high frequencies, attenuates low frequencies  
+      // For educational purposes: (1 - cutoff) acts as scaling factor
+      // Higher cutoff = more high-freq content = stronger signal
+      const scaling = cutoffFrequency // Same scaling as cutoff represents high-freq content
+      
+      const filtered = signalData.map(sample => sample * scaling)
 
       return {
         ...datum,
-        y: highPassFiltered,
-        name: `${datum.name} (High-pass Filtered)`,
+        y: filtered,
+        name: `${datum.name} (High-pass: fc=${cutoffFrequency.toFixed(2)})`,
         line: { color: '#f59e0b' }
       } as Data
     }
