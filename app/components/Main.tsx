@@ -352,8 +352,8 @@ const Main = () => {
           </header>
 
           {/* Main Chart Area */}
-          <div className="flex-1 p-6">
-            <div className="h-full flex flex-col gap-4">
+          <div className="flex-1 p-6 overflow-y-auto">
+            <div className={`${operation === 'Custom-Equation' ? 'min-h-full' : 'h-full'} flex flex-col gap-4`}>
               {/* Equation Input Panel - Show when Custom-Equation is selected */}
               <EquationInput
                 onEquationChange={(eqData, eqLayout) => {
@@ -366,7 +366,7 @@ const Main = () => {
               />
 
               {/* Chart Area */}
-              <div className={`bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 ring-1 ring-gray-900/5 ${operation === 'Custom-Equation' ? 'flex-1' : 'h-full'}`}>
+              <div className={`bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl shadow-2xl shadow-gray-900/10 ring-1 ring-gray-900/5 ${operation === 'Custom-Equation' ? 'flex-1 min-h-96' : 'h-full'}`}>
                 <DynamicPlot
                   data={data}
                   layout={{
