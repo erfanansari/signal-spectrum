@@ -360,6 +360,8 @@ const Main = () => {
                   setCustomEquationData({ data: eqData, layout: eqLayout })
                 }}
                 isVisible={operation === 'Custom-Equation'}
+                shiftAmount={shiftAmount}
+                scaling={scaling}
               />
               
               {/* Chart Area */}
@@ -405,19 +407,25 @@ const Main = () => {
 
           <div className="flex-1 overflow-y-auto p-4 space-y-6">
             {/* Cutoff Frequency */}
-            <div>
+            <div className={operation === 'Low-pass' || operation === 'High-pass' ? '' : 'opacity-50'}>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Cutoff Frequency
+                {operation !== 'Low-pass' && operation !== 'High-pass' && (
+                  <span className="text-xs text-gray-500 ml-2 font-normal">
+                    (Enable filtering)
+                  </span>
+                )}
               </label>
               <div className="space-y-2">
                 <input
+                  disabled={operation !== 'Low-pass' && operation !== 'High-pass'}
                   type="range"
                   min="0.1"
                   max="1"
                   step="0.05"
                   value={cutoffFrequency}
                   onChange={(e) => setCutoffFrequency(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer disabled:opacity-50"
                 />
                 <div className="flex justify-between text-xs text-gray-500">
                   <span>0.1</span>

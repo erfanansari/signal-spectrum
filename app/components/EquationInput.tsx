@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { evaluate } from 'mathjs'
 import { Data } from 'plotly.js'
 import { PartialLayout } from '../types'
@@ -8,9 +8,11 @@ import { PartialLayout } from '../types'
 interface EquationInputProps {
   onEquationChange: (data: Data[], layout: PartialLayout) => void
   isVisible: boolean
+  shiftAmount: { x: number, y: number }
+  scaling: number
 }
 
-const EquationInput = ({ onEquationChange, isVisible }: EquationInputProps) => {
+const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling }: EquationInputProps) => {
   const [equation, setEquation] = useState('sin(x)')
   const [variables, setVariables] = useState({
     x: '0:0.1:10',  // range notation: start:step:end
@@ -81,13 +83,18 @@ const EquationInput = ({ onEquationChange, isVisible }: EquationInputProps) => {
         }
       })
 
+      // Apply header parameter transformations
+      const shiftedX = mainValues.map(x => x + shiftAmount.x)
+      const scaledX = shiftedX.map(x => x * scaling)
+      const shiftedY = yValues.map(y => y + shiftAmount.y)
+
       // Create plotly data
       const plotData: Data[] = [{
-        x: mainValues,
-        y: yValues,
+        x: scaledX,
+        y: shiftedY,
         mode: 'lines',
         type: 'scatter',
-        name: `Custom: ${equation}`,
+        name: `Custom: ${equation} (transformed)`,
         line: { color: '#8b5cf6', width: 3 }
       }]
 
@@ -113,12 +120,24 @@ const EquationInput = ({ onEquationChange, isVisible }: EquationInputProps) => {
     }
   }
 
+  // Re-evaluate when header parameters change
+  useEffect(() => {
+    if (isVisible && equation) {
+      evaluateEquation()
+    }
+  }, [shiftAmount.x, shiftAmount.y, scaling, isVisible, equation, variables])
+
   if (!isVisible) return null
 
   return (
     <div className="bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl p-4 shadow-xl shadow-gray-900/10 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-gray-900">Equation Input</h3>
+        {(shiftAmount.x !== 0 || shiftAmount.y !== 0 || scaling !== 1) && (
+          <span className="text-xs text-green-700 bg-green-50 px-2 py-1 rounded font-medium">
+            Header transforms applied
+          </span>
+        )}
       </div>
 
       {/* Equation Input */}
