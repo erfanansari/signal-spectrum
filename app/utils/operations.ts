@@ -68,6 +68,7 @@ export const convolution = (
   data: Data[],
   layout: PartialLayout,
   impulseResponse: number[],
+  isDarkMode = false,
 ): Result => {
   // Use educational impulse response if none provided
   const validImpulseResponse = impulseResponse.length > 0 ? impulseResponse : [1, 0.5, 0.25]
@@ -124,9 +125,12 @@ export const convolution = (
       xanchor: 'left' as const,
       yanchor: 'top' as const,
       showarrow: false,
-      font: { size: 12, color: '#374151' },
-      bgcolor: 'rgba(255,255,255,0.9)',
-      bordercolor: '#d1d5db',
+      font: { 
+        size: 12, 
+        color: isDarkMode ? '#f3f4f6' : '#374151' 
+      },
+      bgcolor: isDarkMode ? 'rgba(31,41,55,0.9)' : 'rgba(255,255,255,0.9)',
+      bordercolor: isDarkMode ? '#4b5563' : '#d1d5db',
       borderwidth: 1
     }],
     xaxis: {
@@ -147,10 +151,13 @@ export const convolution = (
     legend: {
       x: 0.02,
       y: 0.88,
-      bgcolor: 'rgba(255,255,255,0.95)',
-      bordercolor: '#d1d5db',
+      bgcolor: isDarkMode ? 'rgba(31,41,55,0.95)' : 'rgba(255,255,255,0.95)',
+      bordercolor: isDarkMode ? '#4b5563' : '#d1d5db',
       borderwidth: 1,
-      font: { size: 11 }
+      font: { 
+        size: 11,
+        color: isDarkMode ? '#f3f4f6' : '#111827'
+      }
     }
   }
 
