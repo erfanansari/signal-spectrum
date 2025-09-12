@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 
 import { Data } from 'plotly.js'
-import { useEffect, useState } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import type { BaseSignal, Operation, PartialLayout, Result } from '../types'
 import { operationLabels, signalLabels, signals } from '../utils/data'
 import {
@@ -31,10 +31,9 @@ const applyOperation = (
   data: Data[],
   layout: PartialLayout,
   config: {
-    // shiftAmount?: number
-    // scaling?: number
     cutoffFrequency?: number
     impulseResponse?: number[]
+    samplingRate?: number
   },
 ): Result => {
   switch (operation) {
@@ -65,381 +64,394 @@ const Main = () => {
     y: 0,
   })
   const [scaling, setScaling] = useState(1)
-  const [cutoffFrequency, setCutoffFrequency] = useState(1)
-  const [impulseResponse, setImpulseResponse] = useState([1, 1, 1, 1, 1])
+  const [cutoffFrequency, setCutoffFrequency] = useState(0.5)
+  const [impulseResponse, setImpulseResponse] = useState([1, 0.5, 0.25])
+  const [samplingRate, setSamplingRate] = useState(2)
+  const [baseSignal, setBaseSignal] = useState<BaseSignal>('Sinusoidal')
+  const [operation, setOperation] = useState<Operation | null>(null)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  const [isParamsOpen, setIsParamsOpen] = useState(false)
 
-  const [baseSignal, setBaseSignal] = useState<BaseSignal>(signalLabels[0])
-  const [operation, setOperation] = useState<null | Operation>()
-  const { data, layout } = signals[baseSignal]
-
-  const [result, setResult] = useState<null | Result>(signals[baseSignal])
-
-  const defaultLayoutConfig: PartialLayout = {
-    title: {
-      text: `${typeof layout.title === 'object' ? layout.title.text : layout.title}${operation ? ` with ${operation}` : ''}`,
-    },
-    transition: {
-      duration: 500,
-      easing: 'cubic-in-out',
-    },
-  }
-
+  // Force Plotly to resize when sidebar or parameters panel opens/closes
   useEffect(() => {
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'))
+    }, 100) // Reduced delay for smoother experience
+
+    return () => clearTimeout(timer)
+  }, [isParamsOpen, isSidebarOpen])
+
+  const { data, layout } = useMemo(() => {
+    const baseData = signals[baseSignal]
+    const shiftedData = timeShift(baseData.data, shiftAmount)
+    const scaledData = timeScale(shiftedData, scaling)
+
     if (operation) {
-      const result = applyOperation(operation, data, layout, {
+      const processedData = applyOperation(operation, scaledData, baseData.layout, {
         cutoffFrequency,
         impulseResponse,
+        samplingRate,
       })
-      setResult(result)
-    } else {
-      setResult(null)
+      return processedData
     }
-  }, [cutoffFrequency, data, impulseResponse, layout, operation])
 
-  // Real-time updates for transformations
-  useEffect(() => {
-    // This effect will trigger re-renders when shiftAmount or scaling changes
-    // The finalData calculation below will handle the updates
-  }, [shiftAmount, scaling, result, data])
-
-  useEffect(() => {
-    if (operation === 'High-pass') {
-      setCutoffFrequency(0)
-    } else if (operation === 'Low-pass') {
-      setCutoffFrequency(1)
-    }
-  }, [operation])
-
-  const finalData = timeScale(
-    timeShift(result?.data ?? data, shiftAmount),
-    scaling,
-  )
-
-  const finalLayout = {
-    ...(result?.layout ?? layout),
-    ...defaultLayoutConfig,
-  }
+    return { data: scaledData, layout: baseData.layout }
+  }, [baseSignal, shiftAmount, scaling, operation, cutoffFrequency, impulseResponse, samplingRate])
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-8">
-            <div className="text-center">
-              <h1 className="text-4xl font-bold text-gray-900 mb-2">
-                Signal Spectrum Analyzer
-              </h1>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                Interactive signal processing laboratory for educational purposes.
-                Analyze signals, apply transformations, and visualize frequency domain representations.
-              </p>
+    <div className="min-h-screen bg-gray-50 overflow-hidden">
+      <div className="flex h-screen">
+        {/* Sidebar Navigation */}
+        <div className={`${isSidebarOpen ? 'w-64' : 'w-16'} bg-white border-r border-gray-200 transition-all duration-300 ease-in-out flex flex-col shadow-sm flex-shrink-0`}>
+          {/* Sidebar Header */}
+          <div className="p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              {isSidebarOpen && (
+                <h2 className="ml-2.5 text-lg font-bold text-gray-900">Operations</h2>
+              )}
+              <button
+                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
             </div>
           </div>
-        </div>
-      </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Control Panel */}
-          <section className="lg:col-span-4 space-y-6">
-            {/* Signal Selection */}
-            <div className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900 mb-0">Signal Generator</h2>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-900 text-white">{baseSignal}</span>
-              </div>
-              <p className="text-sm text-gray-600 mb-4">
-                Select a base signal to analyze and transform.
-              </p>
-              <div className="space-y-2">
-                {signalLabels.map((s, i) => (
+          {/* Operations List */}
+          <div className="flex-1 overflow-y-auto">
+            {isSidebarOpen ? (
+              <div className="p-4 space-y-2">
+                {operationLabels.map((op) => (
                   <button
-                    key={s}
-                    onClick={() => setBaseSignal(s)}
-                    className={`w-full text-left p-3 rounded-md transition-colors ${
-                      s === baseSignal
-                        ? 'bg-gray-900 text-white'
-                        : 'text-gray-700 hover:bg-gray-100'
+                    key={op}
+                    onClick={() => setOperation(op)}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                      operation === op
+                        ? 'bg-gray-900 text-white shadow-md'
+                        : 'text-gray-700 hover:bg-gray-100 hover:shadow-sm'
                     }`}
                   >
-                    <div className="flex items-center">
-                      <span className="text-xs font-mono text-gray-500 mr-3 w-6">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span className="font-medium">{s}</span>
+                    {op}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="p-2 space-y-2">
+                {operationLabels.map((op) => (
+                  <button
+                    key={op}
+                    onClick={() => setOperation(op)}
+                    className={`w-full p-2 rounded-lg transition-all duration-200 ${
+                      operation === op
+                        ? 'bg-gray-900 text-white shadow-md'
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }`}
+                    title={op}
+                  >
+                    <div className="w-4 h-4 mx-auto">
+                      {op === 'Convolution' && <div className="w-full h-full bg-current rounded-sm" />}
+                      {op === 'Sampling' && <div className="w-full h-full border-2 border-current rounded-full" />}
+                      {op === 'Low-pass' && <div className="w-full h-full bg-current rounded-t-full" />}
+                      {op === 'High-pass' && <div className="w-full h-full bg-current rounded-b-full" />}
+                      {op === 'Smoothing' && <div className="w-full h-full bg-current rounded" />}
+                      {op === 'Differentiation' && <div className="w-full h-full bg-current transform rotate-45" />}
                     </div>
                   </button>
                 ))}
               </div>
-            </div>
+            )}
+          </div>
 
-            {/* Operations */}
-            <div className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900 mb-0">Operations</h2>
+          {/* Sidebar Footer */}
+          <div className="p-4 border-t border-gray-200">
+            {isSidebarOpen && (
+              <div className="space-y-2">
+                <button
+                  onClick={() => setIsParamsOpen(!isParamsOpen)}
+                  className="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                >
+                  ⚙️ Parameters
+                </button>
+                <button
+                  onClick={() => setOperation(null)}
+                  className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                  🗑️ Clear Operation
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+
+        {/* Main Content Area */}
+        <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
+          isParamsOpen ? 'mr-80' : ''
+        }`}>
+          {/* Header - Minimal Vercel-style */}
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-200">
+            <div className="px-6 py-4">
+              {/* Title row */}
+              <div className="flex items-center space-x-4 mb-3">
+                <h1 className="text-lg font-semibold text-gray-900">Signal Spectrum</h1>
                 {operation && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                  <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-900 text-white">
                     {operation}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-600 mb-4">
-                Apply signal processing operations to analyze frequency content.
-              </p>
-              <div className="space-y-2">
-                {operationLabels.map((op, i) => (
-                  <button
-                    key={op}
-                    onClick={() => {
-                      if (operation === op) setOperation(null)
-                      else setOperation(op)
-                    }}
-                    className={`w-full text-left p-3 rounded-md transition-colors ${
-                      op === operation
-                        ? 'bg-gray-900 text-white'
-                        : 'text-gray-700 hover:bg-gray-100'
+
+              {/* Controls row - Responsive */}
+              <div className={`flex items-center transition-all duration-300 ${
+                isParamsOpen ? 'space-x-4' : 'space-x-8'
+              }`}>
+                <div className="flex items-center space-x-2">
+                  <label className={`font-medium text-gray-700 ${isParamsOpen ? 'text-xs' : 'text-sm'}`}>Signal</label>
+                  <select
+                    value={baseSignal}
+                    onChange={(e) => setBaseSignal(e.target.value as BaseSignal)}
+                    className={`bg-white border border-gray-300 text-sm rounded-md font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 hover:border-gray-400 transition-colors ${
+                      isParamsOpen ? 'px-2 py-1' : 'px-3 py-1.5'
                     }`}
                   >
-                    <div className="flex items-center">
-                      <span className="text-xs font-mono text-gray-500 mr-3 w-6">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span className="font-medium text-sm">{op}</span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
+                    {signalLabels.map((label, index) => (
+                      <option key={label} value={Object.keys(signals)[index] as BaseSignal}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-          {/* Visualization Area */}
-          <section className="lg:col-span-8">
-            <div className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-0">Signal Analysis</h2>
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm text-gray-500">Domain:</span>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Time</span>
-                </div>
-              </div>
-
-              {/* Plot Container */}
-              <div className="bg-gray-50 rounded-lg p-4 mb-6 border border-gray-200">
-                <DynamicPlot
-                  data={finalData}
-                  layout={{
-                    ...finalLayout,
-                    paper_bgcolor: '#ffffff',
-                    plot_bgcolor: '#ffffff',
-                    font: { color: '#374151' },
-                    xaxis: {
-                      ...finalLayout.xaxis,
-                      gridcolor: '#e5e7eb',
-                      linecolor: '#d1d5db',
-                    },
-                    yaxis: {
-                      ...finalLayout.yaxis,
-                      gridcolor: '#e5e7eb',
-                      linecolor: '#d1d5db',
-                    },
-                  }}
-                  config={{
-                    displaylogo: false,
-                    doubleClick: 'autosize',
-                    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
-                  }}
-                />
-              </div>
-
-              {/* Control Panel */}
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-900 mb-4">Signal Transformations</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Time Shift (X-axis)
-                        <span className="text-xs text-gray-500 ml-2">({shiftAmount.x})</span>
-                      </label>
-                      <input
-                        type="range"
-                        min="-10"
-                        max="10"
-                        step="0.1"
-                        value={shiftAmount.x}
-                        onChange={(e) =>
-                          setShiftAmount((prev) => ({
-                            ...prev,
-                            x: Number(e.target.value),
-                          }))
-                        }
-                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                      />
-                      <input
-                        type="number"
-                        value={shiftAmount.x}
-                        onChange={(e) =>
-                          setShiftAmount((prev) => ({
-                            ...prev,
-                            x: Number(e.target.value),
-                          }))
-                        }
-                        className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
-                        placeholder="0"
-                        step="0.1"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Amplitude Shift (Y-axis)
-                        <span className="text-xs text-gray-500 ml-2">({shiftAmount.y})</span>
-                      </label>
-                      <input
-                        type="range"
-                        min="-5"
-                        max="5"
-                        step="0.1"
-                        value={shiftAmount.y}
-                        onChange={(e) =>
-                          setShiftAmount((prev) => ({
-                            ...prev,
-                            y: Number(e.target.value),
-                          }))
-                        }
-                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                      />
-                      <input
-                        type="number"
-                        value={shiftAmount.y}
-                        onChange={(e) =>
-                          setShiftAmount((prev) => ({
-                            ...prev,
-                            y: Number(e.target.value),
-                          }))
-                        }
-                        className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
-                        placeholder="0"
-                        step="0.1"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Time Scale Factor
-                        <span className="text-xs text-gray-500 ml-2">({scaling})</span>
-                      </label>
-                      <input
-                        type="range"
-                        min="0.1"
-                        max="3"
-                        step="0.1"
-                        value={scaling}
-                        onChange={(e) => setScaling(Number(e.target.value))}
-                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                      />
-                      <input
-                        type="number"
-                        step={0.1}
-                        value={scaling}
-                        onChange={(e) => setScaling(Number(e.target.value))}
-                        className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
-                        placeholder="1.0"
-                      />
-                    </div>
-                  </div>
+                  <label className={`font-medium text-gray-700 ${isParamsOpen ? 'text-xs' : 'text-sm'}`}>Shift X</label>
+                  <input
+                    type="range"
+                    min="-10"
+                    max="10"
+                    step="0.1"
+                    value={shiftAmount.x}
+                    onChange={(e) => setShiftAmount({ ...shiftAmount, x: Number(e.target.value) })}
+                    className={`h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer hover:bg-gray-300 transition-colors slider-dark-thumb ${
+                      isParamsOpen ? 'w-22' : 'w-24'
+                    }`}
+                  />
+                  <span className={`font-mono text-gray-700 text-center ${
+                    isParamsOpen ? 'text-sm w-12' : 'text-sm w-12'
+                  }`}>{shiftAmount.x}</span>
                 </div>
 
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-900 mb-4">Operation Parameters</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className={operation?.includes('pass') ? '' : 'opacity-50'}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Cutoff Frequency
-                        <span className="text-xs text-gray-500 ml-2">({cutoffFrequency})</span>
-                        {!operation?.includes('pass') && (
-                          <span className="text-xs text-gray-500 ml-2">
-                            (Enable filter operation)
-                          </span>
-                        )}
-                      </label>
-                      <input
-                        disabled={!operation?.includes('pass')}
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.05"
-                        value={cutoffFrequency}
-                        onChange={(e) => setCutoffFrequency(Number(e.target.value))}
-                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer disabled:opacity-50"
-                      />
-                      <input
-                        disabled={!operation?.includes('pass')}
-                        type="number"
-                        step={0.1}
-                        value={cutoffFrequency}
-                        onChange={(e) => setCutoffFrequency(Number(e.target.value))}
-                        className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent disabled:opacity-50"
-                        placeholder="1.0"
-                      />
-                    </div>
+                <div className="flex items-center space-x-2">
+                  <label className={`font-medium text-gray-700 ${isParamsOpen ? 'text-xs' : 'text-sm'}`}>Shift Y</label>
+                  <input
+                    type="range"
+                    min="-5"
+                    max="5"
+                    step="0.1"
+                    value={shiftAmount.y}
+                    onChange={(e) => setShiftAmount({ ...shiftAmount, y: Number(e.target.value) })}
+                    className={`h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer hover:bg-gray-300 transition-colors slider-dark-thumb ${
+                      isParamsOpen ? 'w-22' : 'w-24'
+                    }`}
+                  />
+                  <span className={`font-mono text-gray-700 text-center ${
+                    isParamsOpen ? 'text-sm w-12' : 'text-sm w-12'
+                  }`}>{shiftAmount.y}</span>
+                </div>
 
-                    <div className={operation === 'Convolution' ? '' : 'opacity-50'}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Impulse Response
-                        {operation !== 'Convolution' && (
-                          <span className="text-xs text-gray-500 ml-2">
-                            (Enable convolution)
-                          </span>
-                        )}
-                      </label>
-                      <div className="space-y-2">
-                        <input
-                          disabled={operation !== 'Convolution'}
-                          type="text"
-                          value={impulseResponse.join(',')}
-                          onChange={(e) => {
-                            const values = e.target.value.split(',').map((i) => Number(i.trim())).filter(n => !isNaN(n))
-                            if (values.length > 0) {
-                              setImpulseResponse(values)
-                            }
-                          }}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent disabled:opacity-50"
-                          placeholder="1,0.5,0.25"
-                        />
-                        <div className="flex space-x-2">
-                          <button
-                            disabled={operation !== 'Convolution'}
-                            onClick={() => setImpulseResponse([1, 0.5, 0.25])}
-                            className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50"
-                          >
-                            Exponential
-                          </button>
-                          <button
-                            disabled={operation !== 'Convolution'}
-                            onClick={() => setImpulseResponse([1, 1, 1, 1])}
-                            className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50"
-                          >
-                            Moving Avg
-                          </button>
-                          <button
-                            disabled={operation !== 'Convolution'}
-                            onClick={() => setImpulseResponse([1, 0, -1])}
-                            className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50"
-                          >
-                            Edge Detect
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <div className="flex items-center space-x-2">
+                  <label className={`font-medium text-gray-700 ${isParamsOpen ? 'text-xs' : 'text-sm'}`}>Scale</label>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="3"
+                    step="0.1"
+                    value={scaling}
+                    onChange={(e) => setScaling(Number(e.target.value))}
+                    className={`h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer hover:bg-gray-300 transition-colors slider-dark-thumb ${
+                      isParamsOpen ? 'w-22' : 'w-24'
+                    }`}
+                  />
+                  <span className={`font-mono text-gray-700 text-center ${
+                    isParamsOpen ? 'text-sm w-12' : 'text-sm w-12'
+                  }`}>{scaling}</span>
                 </div>
               </div>
             </div>
-          </section>
+
+            {/* Custom slider thumb styles */}
+            <style jsx>{`
+              .slider-dark-thumb::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: #1f2937;
+                cursor: pointer;
+                border: 2px solid white;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+              }
+              .slider-dark-thumb::-moz-range-thumb {
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: #1f2937;
+                cursor: pointer;
+                border: 2px solid white;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+              }
+            `}</style>
+          </header>
+
+          {/* Main Chart Area */}
+          <div className="flex-1 p-4">
+            <div className="bg-white border border-gray-200 rounded-lg shadow-sm h-full">
+              <DynamicPlot
+                data={data}
+                layout={{
+                  ...layout,
+                  autosize: true,
+                  margin: { l: 50, r: 50, t: 50, b: 50 },
+                  height: undefined,
+                }}
+                config={{
+                  responsive: true,
+                  displayModeBar: true,
+                  modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
+                }}
+                style={{ width: '100%', height: '100%' }}
+                useResizeHandler={true}
+              />
+            </div>
+          </div>
         </div>
-      </main>
+
+        {/* Collapsible Parameters Panel - Fixed Positioning */}
+        <div className={`fixed top-0 right-0 h-full w-80 bg-white border-l border-gray-200 flex flex-col shadow-lg z-40 transform transition-transform duration-300 ease-in-out ${
+          isParamsOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}>
+          <div className="p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-gray-900">Parameters</h3>
+              <button
+                onClick={() => setIsParamsOpen(false)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-6">
+            {/* Cutoff Frequency */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Cutoff Frequency
+              </label>
+              <div className="space-y-2">
+                <input
+                  type="range"
+                  min="0.1"
+                  max="1"
+                  step="0.05"
+                  value={cutoffFrequency}
+                  onChange={(e) => setCutoffFrequency(Number(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500">
+                  <span>0.1</span>
+                  <span className="font-mono font-semibold text-gray-700">{cutoffFrequency}</span>
+                  <span>1.0</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Impulse Response */}
+            <div className={operation === 'Convolution' ? '' : 'opacity-50'}>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Impulse Response
+                {operation !== 'Convolution' && (
+                  <span className="text-xs text-gray-500 ml-2 font-normal">
+                    (Enable convolution)
+                  </span>
+                )}
+              </label>
+              <div className="space-y-2">
+                <input
+                  disabled={operation !== 'Convolution'}
+                  type="text"
+                  value={impulseResponse.join(',')}
+                  onChange={(e) => {
+                    const values = e.target.value.split(',').map((i) => Number(i.trim())).filter(n => !isNaN(n))
+                    if (values.length > 0) {
+                      setImpulseResponse(values)
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50"
+                  placeholder="1,0.5,0.25"
+                />
+                <div className="grid grid-cols-3 gap-1">
+                  <button
+                    disabled={operation !== 'Convolution'}
+                    onClick={() => setImpulseResponse([1, 0.5, 0.25])}
+                    className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50 hover:bg-gray-200 transition-colors"
+                  >
+                    Exponential
+                  </button>
+                  <button
+                    disabled={operation !== 'Convolution'}
+                    onClick={() => setImpulseResponse([1, 1, 1, 1])}
+                    className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50 hover:bg-gray-200 transition-colors"
+                  >
+                    Moving Avg
+                  </button>
+                  <button
+                    disabled={operation !== 'Convolution'}
+                    onClick={() => setImpulseResponse([1, 0, -1])}
+                    className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded disabled:opacity-50 hover:bg-gray-200 transition-colors"
+                  >
+                    Edge Detect
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Sampling Rate */}
+            <div className={operation === 'Sampling' ? '' : 'opacity-50'}>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Sampling Rate
+                {operation !== 'Sampling' && (
+                  <span className="text-xs text-gray-500 ml-2 font-normal">
+                    (Enable sampling)
+                  </span>
+                )}
+              </label>
+              <div className="space-y-2">
+                <input
+                  disabled={operation !== 'Sampling'}
+                  type="range"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value={samplingRate}
+                  onChange={(e) => setSamplingRate(Number(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer disabled:opacity-50"
+                />
+                <div className="flex justify-between text-xs text-gray-500">
+                  <span>1</span>
+                  <span className="font-mono font-semibold text-gray-700">{samplingRate}</span>
+                  <span>10</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
