@@ -195,13 +195,25 @@ const Main = () => {
           <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-gray-200/60 shadow-lg shadow-gray-900/5">
             <div className="px-6 py-4">
               {/* Title row */}
-              <div className="flex items-center space-x-4 mb-3">
+              <div className="flex items-center space-x-6 mb-3">
                 <h1 className="text-lg font-semibold text-gray-900">Signal Spectrum</h1>
-                {operation && (
-                  <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-900 text-white">
-                    {operation}
+                
+                {/* Status Badges */}
+                <div className="flex items-center space-x-4">
+                  {/* Active Signal Badge */}
+                  <span className="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-gray-900 text-white shadow-md">
+                    <div className="w-1.5 h-1.5 bg-white rounded-full mr-2" />
+                    {signalLabels[Object.keys(signals).indexOf(baseSignal)]}
                   </span>
-                )}
+                  
+                  {/* Active Operation Badge */}
+                  {operation && (
+                    <span className="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-gray-800 text-white shadow-md">
+                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2" />
+                      {operation}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Controls row - Responsive */}
