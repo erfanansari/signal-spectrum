@@ -80,6 +80,56 @@ There is no dark mode or light mode toggle, but the design is such that it looks
 - Tailwind CSS for styling with custom shadow and layout classes
 
 
+## Project Requirements & Criteria (Final Project - Due Tomorrow)
+
+### Academic Context
+- **Course**: Signals and Systems (Bachelor's degree)
+- **Inspiration**: "Anywhere Anytime" book interactive app concept
+- **Goal**: Presentation-ready educational tool for signal processing visualization
+- **Priority**: SOLID and WORKING functionality over complexity
+
+### Core Requirements
+1. **Mathematical Equation Input** - Allow users to input and plot custom equations (y6=(x*h1)+(x*h2))
+2. **Essential Signal Operations** - Focus on core curriculum: Convolution, Time-domain operations, Basic filtering
+3. **Educational Clarity** - Clear parameter controls, real-time visualization, educational labels
+4. **Multi-signal Support** - Compare input vs output signals for learning
+5. **Robust Basic Features** - Reliable time shift, scaling, signal selection
+
+### Technical Constraints
+- Remove/simplify non-working or overly complex features
+- Use existing mathjs library for equation parsing
+- Maintain current clean UI/UX design
+- Focus on core signals & systems curriculum topics
+
+### Success Criteria
+- App demonstrates fundamental signal processing concepts
+- Students can experiment with time/frequency domain relationships
+- Convolution and impulse response clearly visualized
+- Mathematical equation input works reliably
+- Professor can see educational value immediately
+
+## Current Status Assessment
+
+### ✅ Working Features
+- Signal selection (10 predefined signals)
+- Time shift (X,Y) and scaling
+- Clean Vercel-style UI
+- Responsive parameters panel
+- Basic Plotly visualization
+
+### ❌ Issues to Address
+- Convolution: Complex truncation logic, not educationally clear
+- FFT/DFT: Placeholder implementations (return zeros)
+- Filters: Basic but not pedagogically meaningful
+- Missing equation input functionality
+- No multi-signal comparison view
+
+### 🎯 Implementation Priority
+1. **Phase 1**: Clean up existing operations, remove broken features
+2. **Phase 2**: Implement equation input with mathjs
+3. **Phase 3**: Add educational multi-signal visualization
+4. **Phase 4**: Improve convolution with clear educational examples
+
 ## Todos and Improvements checklist
 
-- [x] Update design and layout.
+- [x] Update design and layout
