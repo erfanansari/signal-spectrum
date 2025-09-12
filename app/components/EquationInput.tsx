@@ -119,9 +119,6 @@ const EquationInput = ({ onEquationChange, isVisible }: EquationInputProps) => {
     <div className="bg-white/95 backdrop-blur-sm border border-gray-200/60 rounded-xl p-4 shadow-xl shadow-gray-900/10 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-gray-900">Equation Input</h3>
-        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-          Inspired by &ldquo;Anywhere Anytime&rdquo;
-        </span>
       </div>
 
       {/* Equation Input */}
@@ -159,8 +156,7 @@ const EquationInput = ({ onEquationChange, isVisible }: EquationInputProps) => {
       {/* Plot Button */}
       <button
         onClick={evaluateEquation}
-        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
-
+        className="w-full bg-white border-2 border-gray-900 hover:bg-gray-50 text-gray-900 font-semibold py-2 px-4 rounded-lg transition-colors focus:outline-none focus:ring-gray-900 shadow-lg shadow-gray-900/10 cursor-pointer"
       >
         PLOT
       </button>
