@@ -137,3 +137,4 @@ There is no dark mode or light mode toggle, but the design is such that it looks
 - [x] Clear labels: Show "(Enable filtering)" and "(Enable convolution)" for example when not applicable
 - [x] Add baseSignal prop to CustomEquation component
 - [x] Implement equation input parsing with mathjs
+- [x] Mobile responsiveness

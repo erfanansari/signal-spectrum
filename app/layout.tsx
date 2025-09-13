@@ -10,6 +10,11 @@ export const metadata: Metadata = {
     'Fundamentals of signal processing with interactive visualizations',
 }
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{

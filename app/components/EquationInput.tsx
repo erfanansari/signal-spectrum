@@ -187,11 +187,11 @@ const EquationInput = ({ onEquationChange, isVisible, shiftAmount, scaling, base
         ? 'bg-gray-800/95 border border-gray-700/60 shadow-gray-900/20'
         : 'bg-white/95 border border-gray-200/60 shadow-gray-900/10'
     }`}>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h3 className={`text-lg font-bold ${
           isDarkMode ? 'text-gray-100' : 'text-gray-900'
         }`}>Equation Input</h3>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           {detectedSignal && (
             <span className={`text-xs px-2 py-1 rounded font-medium ${
               isDarkMode
