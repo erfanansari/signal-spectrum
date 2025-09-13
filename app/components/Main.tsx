@@ -83,7 +83,7 @@ const Main = () => {
   // Handle initial mount and responsive sidebar behavior
   useEffect(() => {
     setIsMounted(true)
-    
+
     let wasDesktop = window.innerWidth >= 768
 
     const checkScreenSize = () => {
@@ -98,12 +98,12 @@ const Main = () => {
     // Handle resize - only auto-close when transitioning from desktop to mobile
     const handleResize = () => {
       const isDesktop = window.innerWidth >= 768
-      
+
       // Only auto-close if we're transitioning from desktop to mobile
       if (wasDesktop && !isDesktop) {
         setIsSidebarOpen(false)
       }
-      
+
       wasDesktop = isDesktop
     }
 
@@ -116,7 +116,7 @@ const Main = () => {
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme')
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      
+
       if (savedTheme === 'dark' || (savedTheme === null && prefersDark)) {
         setIsDarkMode(true)
       } else if (savedTheme === 'light' || (savedTheme === null && !prefersDark)) {
@@ -140,7 +140,7 @@ const Main = () => {
   // Theme toggle handler that cycles through: auto -> light -> dark -> auto
   const handleThemeToggle = () => {
     const currentTheme = localStorage.getItem('theme')
-    
+
     if (currentTheme === null) {
       // Currently auto, switch to opposite of current appearance
       const newTheme = isDarkMode ? 'light' : 'dark'
@@ -333,8 +333,8 @@ const Main = () => {
                   onClick={() => setOperation(null)}
                   className={`w-full px-3 py-2 rounded-lg text-left text-sm font-medium transition-colors flex items-center ${
                     isDarkMode
-                      ? 'text-gray-400 hover:bg-gray-700'
-                      : 'text-gray-600 hover:bg-gray-100'
+                      ? 'text-gray-300 hover:bg-gray-700'
+                      : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
                   <RiDeleteBin6Line className="w-4 h-4 mr-2" />
@@ -377,7 +377,7 @@ const Main = () => {
 
         {/* Mobile Sidebar Backdrop */}
         {isSidebarOpen && (
-          <div 
+          <div
             className="fixed inset-0 bg-black/50 z-40 md:hidden"
             onClick={() => setIsSidebarOpen(false)}
           />
@@ -400,8 +400,8 @@ const Main = () => {
                 <button
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                   className={`md:hidden p-2 rounded-lg transition-colors ${
-                    isDarkMode 
-                      ? 'hover:bg-gray-700 text-gray-300' 
+                    isDarkMode
+                      ? 'hover:bg-gray-700 text-gray-300'
                       : 'hover:bg-gray-100 text-gray-600'
                   }`}
                   title="Menu"
@@ -668,7 +668,7 @@ const Main = () => {
 
         {/* Mobile Parameters Backdrop */}
         {isParamsOpen && (
-          <div 
+          <div
             className="fixed inset-0 bg-black/60 z-40 md:hidden"
             onClick={() => setIsParamsOpen(false)}
           />
