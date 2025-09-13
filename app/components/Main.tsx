@@ -111,6 +111,53 @@ const Main = () => {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  // Initialize theme based on device preference and localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme')
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      
+      if (savedTheme === 'dark' || (savedTheme === null && prefersDark)) {
+        setIsDarkMode(true)
+      } else if (savedTheme === 'light' || (savedTheme === null && !prefersDark)) {
+        setIsDarkMode(false)
+      }
+
+      // Listen for system theme changes
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+      const handleChange = (e: MediaQueryListEvent) => {
+        // Only auto-switch if user hasn't manually set a preference
+        if (localStorage.getItem('theme') === null) {
+          setIsDarkMode(e.matches)
+        }
+      }
+
+      mediaQuery.addEventListener('change', handleChange)
+      return () => mediaQuery.removeEventListener('change', handleChange)
+    }
+  }, [])
+
+  // Theme toggle handler that cycles through: auto -> light -> dark -> auto
+  const handleThemeToggle = () => {
+    const currentTheme = localStorage.getItem('theme')
+    
+    if (currentTheme === null) {
+      // Currently auto, switch to opposite of current appearance
+      const newTheme = isDarkMode ? 'light' : 'dark'
+      localStorage.setItem('theme', newTheme)
+      setIsDarkMode(newTheme === 'dark')
+    } else if (currentTheme === 'light') {
+      // Switch to dark
+      localStorage.setItem('theme', 'dark')
+      setIsDarkMode(true)
+    } else {
+      // Switch back to auto (remove preference)
+      localStorage.removeItem('theme')
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      setIsDarkMode(prefersDark)
+    }
+  }
+
   // Force Plotly to resize when sidebar, parameters panel, or custom equation data changes
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -173,13 +220,18 @@ const Main = () => {
               )}
               <div className={`flex ${isSidebarOpen ? 'items-center space-x-2' : 'flex-col-reverse items-center gap-y-1.5'}`}>
                 <button
-                  onClick={() => setIsDarkMode(!isDarkMode)}
+                  onClick={handleThemeToggle}
                   className={`p-2 rounded-lg transition-colors ${
                     isDarkMode
                       ? 'hover:bg-gray-700 text-gray-300'
                       : 'hover:bg-gray-100 text-gray-600'
                   }`}
-                  title={isDarkMode ? 'Light mode' : 'Dark mode'}
+                  title={(() => {
+                    const theme = typeof window !== 'undefined' ? localStorage.getItem('theme') : null
+                    if (theme === null) return 'Theme: Auto (click to override)'
+                    if (theme === 'light') return 'Theme: Light (click for dark)'
+                    return 'Theme: Dark (click for auto)'
+                  })()}
                 >
                   {isDarkMode ? (
                     <RiSunLine className="w-5 h-5" />
