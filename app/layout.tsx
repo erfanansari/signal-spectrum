@@ -35,7 +35,7 @@ export default function RootLayout({
         <link rel="icon" href="/fav.png" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content="#8b5cf6" />
+        <meta name="theme-color" content="#374151" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Signal Spectrum" />

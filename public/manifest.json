@@ -5,7 +5,7 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1f2937",
-  "theme_color": "#8b5cf6",
+  "theme_color": "#374151",
   "orientation": "any",
   "categories": ["education", "utilities", "productivity"],
   "lang": "en",
