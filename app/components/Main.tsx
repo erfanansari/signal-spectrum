@@ -74,10 +74,42 @@ const Main = () => {
   const [impulseResponse, setImpulseResponse] = useState([1, 0.5, 0.25])
   const [baseSignal, setBaseSignal] = useState<BaseSignal>('Sinusoidal')
   const [operation, setOperation] = useState<Operation | null>(null)
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  const [isMounted, setIsMounted] = useState(false)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false) // Start closed to prevent flash
   const [isParamsOpen, setIsParamsOpen] = useState(false)
   const [customEquationData, setCustomEquationData] = useState<{ data: Data[], layout: PartialLayout } | null>(null)
   const [isDarkMode, setIsDarkMode] = useState(false)
+
+  // Handle initial mount and responsive sidebar behavior
+  useEffect(() => {
+    setIsMounted(true)
+    
+    let wasDesktop = window.innerWidth >= 768
+
+    const checkScreenSize = () => {
+      const isDesktop = window.innerWidth >= 768
+      setIsSidebarOpen(isDesktop) // Open on desktop, closed on mobile
+      wasDesktop = isDesktop
+    }
+
+    // Set initial state
+    checkScreenSize()
+
+    // Handle resize - only auto-close when transitioning from desktop to mobile
+    const handleResize = () => {
+      const isDesktop = window.innerWidth >= 768
+      
+      // Only auto-close if we're transitioning from desktop to mobile
+      if (wasDesktop && !isDesktop) {
+        setIsSidebarOpen(false)
+      }
+      
+      wasDesktop = isDesktop
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   // Force Plotly to resize when sidebar, parameters panel, or custom equation data changes
   useEffect(() => {
@@ -116,18 +148,19 @@ const Main = () => {
         : 'bg-gradient-to-br from-slate-50 to-gray-100'
     }`}>
       <div className="flex h-screen relative">
-        {/* Sidebar Navigation */}
-        <div className={`${
-          // Desktop: normal sidebar behavior
-          isSidebarOpen ? 'md:w-64 w-64' : 'md:w-16 w-16'
-        } ${
-          // Mobile: overlay sidebar (fixed positioning)
-          isSidebarOpen ? 'fixed md:relative z-50 md:z-auto' : 'hidden md:flex'
-        } ${
-          isDarkMode
-            ? 'bg-gray-800/95 border-r border-gray-700/60'
-            : 'bg-white/95 border-r border-gray-200/60'
-        } backdrop-blur-sm transition-all duration-300 ease-in-out flex flex-col shadow-xl flex-shrink-0 h-full`}>
+        {/* Sidebar Navigation - Only render after mounting to prevent flash */}
+        {isMounted && (
+          <div className={`${
+            // Desktop: normal sidebar behavior
+            isSidebarOpen ? 'md:w-64 w-64' : 'md:w-16 w-16'
+          } ${
+            // Mobile: overlay sidebar (fixed positioning)
+            isSidebarOpen ? 'fixed md:relative z-50 md:z-auto' : 'hidden md:flex'
+          } ${
+            isDarkMode
+              ? 'bg-gray-800/95 border-r border-gray-700/60'
+              : 'bg-white/95 border-r border-gray-200/60'
+          } backdrop-blur-sm transition-all duration-300 ease-in-out flex flex-col shadow-xl flex-shrink-0 h-full`}>
           {/* Sidebar Header */}
           <div className={`p-4 ${
             isDarkMode ? 'border-b border-gray-700' : 'border-b border-gray-200'
@@ -287,7 +320,8 @@ const Main = () => {
               </div>
             )}
           </div>
-        </div>
+          </div>
+        )}
 
         {/* Mobile Sidebar Backdrop */}
         {isSidebarOpen && (
