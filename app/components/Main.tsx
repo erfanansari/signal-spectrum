@@ -9,8 +9,11 @@ import {
   RiDeleteBin6Line,
   RiFunctionLine,
   RiMoonLine,
-  RiSunLine
+  RiSunLine,
+  RiGithubLine
 } from 'react-icons/ri'
+
+const GITHUB_URL = 'https://github.com/erfanansari/signal-spectrum'
 
 import { Data } from 'plotly.js'
 import { useState, useMemo, useEffect } from 'react'
@@ -82,6 +85,7 @@ const Main = () => {
 
   // Handle initial mount and responsive sidebar behavior
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydration guard: must flip after mount
     setIsMounted(true)
 
     let wasDesktop = window.innerWidth >= 768
@@ -118,6 +122,7 @@ const Main = () => {
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
 
       if (savedTheme === 'dark' || (savedTheme === null && prefersDark)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- theme comes from localStorage, only readable after mount
         setIsDarkMode(true)
       } else if (savedTheme === 'light' || (savedTheme === null && !prefersDark)) {
         setIsDarkMode(false)
@@ -340,6 +345,19 @@ const Main = () => {
                   <RiDeleteBin6Line className="w-4 h-4 mr-2" />
                   Clear Operation
                 </button>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`w-full px-3 py-2 rounded-lg text-left text-sm font-medium transition-colors flex items-center ${
+                    isDarkMode
+                      ? 'text-gray-300 hover:bg-gray-700'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  <RiGithubLine className="w-4 h-4 mr-2" />
+                  GitHub
+                </a>
               </div>
             ) : (
               <div className="space-y-2">
@@ -369,6 +387,21 @@ const Main = () => {
                     }`} />
                   </div>
                 </button>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`w-full p-1.25 rounded-lg transition-colors flex items-center justify-center ${
+                    isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+                  }`}
+                  title="GitHub"
+                >
+                  <div className="w-8 h-8 mx-auto flex items-center justify-center">
+                    <RiGithubLine className={`w-full h-full ${
+                      isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                    }`} />
+                  </div>
+                </a>
               </div>
             )}
           </div>

@@ -120,7 +120,7 @@ export default function Image() {
               maxWidth: 680,
             }}
           >
-            Visualize convolution, filtering, FFT, and time-domain operations.
+            Visualize convolution, filtering, custom equations, and time-domain operations.
             An educational tool for signals &amp; systems.
           </p>
         </div>

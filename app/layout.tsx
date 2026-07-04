@@ -9,12 +9,12 @@ const APP_URL = 'https://signal.erfanansari.com'
 export const metadata: Metadata = {
   title: 'Signal Spectrum',
   description:
-    'Visualize convolution, filtering, FFT, and time-domain operations. An interactive educational tool for signals & systems.',
+    'Visualize convolution, filtering, custom equations, and time-domain operations. An interactive educational tool for signals & systems.',
   metadataBase: new URL(APP_URL),
   openGraph: {
     title: 'Signal Spectrum – Interactive Signal Processing',
     description:
-      'Visualize convolution, filtering, FFT, and time-domain operations. An interactive educational tool for signals & systems.',
+      'Visualize convolution, filtering, custom equations, and time-domain operations. An interactive educational tool for signals & systems.',
     url: APP_URL,
     siteName: 'Signal Spectrum',
     images: [
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Signal Spectrum – Interactive Signal Processing',
     description:
-      'Visualize convolution, filtering, FFT, and time-domain operations. An interactive educational tool for signals & systems.',
+      'Visualize convolution, filtering, custom equations, and time-domain operations. An interactive educational tool for signals & systems.',
     images: ['/opengraph-image'],
   },
   manifest: '/manifest.json',
