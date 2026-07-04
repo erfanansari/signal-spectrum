@@ -1,8 +1,5 @@
-import { FlatCompat } from '@eslint/eslintrc'
-
-const compat = new FlatCompat({
-  baseDirectory: import.meta.dirname,
-})
+import coreWebVitals from 'eslint-config-next/core-web-vitals'
+import typescript from 'eslint-config-next/typescript'
 
 const eslintConfig = [
   // Global ignores
@@ -15,17 +12,8 @@ const eslintConfig = [
       'next-env.d.ts',
     ],
   },
-  // Next.js configurations with TypeScript support
-  ...compat.extends('next/core-web-vitals'),
-  ...compat.extends('next/typescript'),
-  // Fix for ESLint 9 compatibility issues
-  {
-    rules: {
-      '@next/next/no-duplicate-head': 'off',
-      '@next/next/no-page-custom-font': 'off',
-      '@next/next/no-before-interactive-script-outside-document': 'off',
-    },
-  },
+  ...coreWebVitals,
+  ...typescript,
 ]
 
 export default eslintConfig
