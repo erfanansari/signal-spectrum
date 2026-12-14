@@ -52,6 +52,13 @@ pnpm lint        # ESLint
 pnpm type-check  # TypeScript
 ```
 
+## Thesis
+
+Signal Spectrum was my bachelor's thesis in Computer Engineering (supervisor: Dr. Reza Rohani Sarvestani).
+
+- [Full thesis (Persian, 51 pages)](docs/thesis-fa.pdf)
+- [Project report (English, 5 pages)](docs/project-report-en.pdf)
+
 ## License
 
 [MIT](LICENSE) © Erfan Ansari
